@@ -95,6 +95,29 @@ struct Joint {
     Vec3 otherAxis{0, 1, 0};
 };
 
+/// A spring and a damper between this body and another (or a place of the world): it pushes and
+/// pulls along the line between the two, harder the further it is from its resting length. Where
+/// a Joint holds a length, a Spring gives: a suspension of your own, a trailer on its hitch, a
+/// weight bouncing on a wire, a door that swings shut.
+///
+/// A very stiff spring (a high `rate` on a light body) shakes itself apart in one step as any
+/// explicit spring does. Project Settings > Physics has the fixed step; `maxForce` tames it;
+/// a Wheel has its own leg already worked out (Kit/Vehicles).
+struct Spring {
+    std::string connectedTo;            // the name of the other entity; empty ties it to the place of the world it starts at
+    Vec3 anchor{0, 0, 0};               // where on this body, in its own axes
+    float length = 0;                   // its resting length, meters; 0 keeps what there is when the game starts
+    float rate = 4000;                  // newtons per meter it is stretched or squeezed
+    float damping = 200;                // newton seconds per meter: how much it slows what the spring does
+    float maxForce = 0;                 // above zero: it never pushes or pulls harder than this, newtons
+    bool onlyPulls = false;             // it pulls when stretched and does nothing when squeezed: a bungee, a chain with give
+
+    // Worked out when the game starts.
+    bool isSet = false;
+    Entity other;
+    Vec3 otherAnchor{0, 0, 0};          // on the other body, in its axes; or the place of the world
+};
+
 /// A shape for collision detection. Without a RigidBody on the same entity it is a
 /// static obstacle. Sizes are in world units and ignore Transform::scale.
 struct Collider {
@@ -278,6 +301,7 @@ private:
     static bool isAwake(const Proxy& proxy);
     void narrowPhase();
     void solveJoints(Scene& scene, float dt);
+    void solveSprings(Scene& scene, float dt);
 
     std::vector<Contact> begunContacts_;
     std::vector<std::pair<Entity, Entity>> enteredTriggers_;

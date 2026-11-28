@@ -58,7 +58,7 @@ them is its own code (a script, or a visual script):
 | Gameplay | Collectible, Health, Damage, Goal, Spin, Shuttle, Lifetime, When / Then |
 | Navigation | Navigation Area, Nav Agent |
 | Paths | Spline, Spline Follower, Spline Road |
-| Vehicles | Vehicle Body, Wheel, Suspension, Deformable Tire, Bumper, Motor, Wing, Hinge, Propeller |
+| Vehicles | Vehicle Body, Wheel, Deformable Tire, Motor, Wing, Hinge, Propeller |
 | UI | Panel, Image, Text, Button, Toggle, Slider, Text Field, Bar, Arc, Layout, Stick, Loading Screen |
 | Network | Network Session, Networked |
 | Miscellaneous | Saveable |
@@ -118,14 +118,12 @@ Vehicles are built from parts, each a component, so that the same parts make a c
 | Part | Goes on | What it is |
 |---|---|---|
 | `VehicleBody` | the root object | The thing with mass. It runs every part below it in the hierarchy. |
-| `Wheel` | a child, where the wheel stands | Grip from one budget shared between pulling, braking and cornering. Can steer, be driven, brake. A child named `Spin` turns with it. |
-| `Suspension` | the wheel's object | A spring and a damper, tied to the wheel across from it by an anti-roll bar. |
+| `Wheel` | a child, where the wheel stands | The whole leg, as Unity's WheelCollider is one component: its spring, damper and anti-roll bar are its own fields (`travel` 0 is a rigid leg). Grip from one budget shared between pulling, braking and cornering. Can steer, be driven, brake. A child named `Spin` turns with it. |
 | `DeformableTire` | the wheel's object | Air in the tire: it flattens under load, more when soft. |
 | `Motor` | the root or a child | An engine (`i4`, `v8`, `diesel`, `electric`) behind a gearbox that shifts by itself, turning every driven wheel. Four recordings per engine, blended by revs. |
 | `Wing` | a child, placed and tilted as the wing is | Lift and drag from the air that meets it. Stand it on its side for a fin. Nothing says "stall": past its angle the lift goes. |
 | `Hinge` | a child of a wing (or anything) | A part that turns with a control: aileron, elevator, rudder, flap. Under a wing it changes what the wing does. |
 | `Propeller` | a child, pointing where it pulls | The engine's power at speed, less at rest. A child named `Blades` spins. |
-| `Bumper` | a child | A point that must not go through things: a nose, a wingtip. |
 | `DriveControls` | the root | The driver's keys. Sets `speed`, `rpm`, `gear`. |
 | `FlightControls` | the root | The pilot's keys, with an assist that keeps the wings level and the nose out of a stall. Sets `airspeed`, `altitude`, `climb`, `throttle`, `flaps`, `stall`. |
 
@@ -214,6 +212,8 @@ if (std::optional<SaveGame> saved = world.loadGame()) level = int(saved->number(
 `world.hasSavedGame()`, `world.deleteSavedGame()` and `world.savedGames()` (the slots there are) go with them.
 
 **Phones that heat up.** `world.deviceHeat()` says how hot the device is (0 cool to 3 very hot) and `world.isSavingBattery()` whether Low Power Mode is on. When it is hot the renderer already draws the scene smaller until it cools (Project Settings > Quality > Resolution); a game can do more, such as a lighter quality level. **Dynamic Resolution** (in the same place) draws the scene smaller whenever the GPU falls behind the frame rate it is given, and **MetalFX Upscaling** makes a smaller picture the screen's size with sharp edges.
+
+**Which way round, and what the screen keeps.** Project Settings > Game > **Orientation** says whether the game runs landscape, portrait, or turns with the device; it is written into the application when it is built. A phone keeps part of its screen for itself — the notch or the island, the rounded corners, the bar the home gesture uses — and every piece of interface is anchored inside what is left, so a button in a corner is in the corner the player can see and reach. Nothing to do for it; a game that places something by hand can read the same numbers with `screenKeepsBack()` (left, top, right, bottom, in points).
 
 **Shipping.** In the Build window, **Send to App Store Connect** archives an iPhone and iPad game for release and uploads it: it appears under TestFlight, and from there goes to review. The app must exist in App Store Connect with the project's identifier, and Xcode must be signed in to your account; the build number is the date and time, so each upload is new. For the Mac, **For other Macs** signs the exported game with your Developer ID certificate and has Apple notarize it, so it opens on any Mac; once, in Terminal: `xcrun notarytool store-credentials molten --apple-id <your Apple ID> --team-id <your team>`. **Development** marks an export as a development build, where F1 shows the statistics and the profiler. It is there for an iPhone build too, where there is no F1: three fingers landing on the screen show them instead.
 
@@ -767,6 +767,13 @@ bodies were before), it keeps the way it faces: what a character that walks want
 `Joint` ties a body to another by name, or to the world: `ball` (joined at a point), `hinge` (turns about one axis: a door), `fixed`
 (welded), `distance` (a rod, or with **Is Rope** a rope that only pulls). **Break Force** lets it give way.
 
+`Spring` (Physics > Spring) is the soft one: where a joint holds a length, a spring gives, pushing and pulling along the
+line between its two ends the further it is from its **Length** — a suspension of your own, a trailer on its hitch, a weight
+on a wire, a door that swings shut. **Rate** is how stiff (newtons a meter), **Damping** how much it is slowed (without
+enough it bounces for ever), **Only Pulls** makes it a bungee, and **Max Force** caps it. A very stiff spring on a light
+body shakes itself apart in one step, as any spring that is solved step by step does: lower the rate, raise the damping, or
+cap the force. A wheel has a leg of its own already worked out (Vehicles > Wheel) and needs none of this.
+
 ## Ropes and chains
 
 A **Rope** (Add Component > Physics) on an entity hangs from it, `length` meters long, or runs
@@ -1090,7 +1097,7 @@ many pairs to test exactly, the tests are shared among the processor's cores.
 **Vehicles** hit the world with the colliders on them or under them, of any kind (a convex Mesh Collider of the body is the
 closest to the real shape): each point where one is in something is a stiff spring out of it, and what it hits is pushed back
 if it can move. The wheels' rays pass through the vehicle's own colliders. A vehicle with no colliders of its own uses the
-corners of a box of its size (`hitsWithItsBox`) and its Bumpers. The Driving example's Fiat has a convex Mesh Collider on its
+corners of a box of its size (`hitsWithItsBox`). The Driving example's Fiat has a convex Mesh Collider on its
 body shell (`Body Paint`): it touches the walls, and lands on its roof, with its own shape.
 
 ## What the editor shows of an asset

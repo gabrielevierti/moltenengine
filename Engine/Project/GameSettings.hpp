@@ -25,6 +25,11 @@ struct GameSettings {
     std::array<uint32_t, kLayerCount> meets;            // bit b of meets[a]: things on layer a collide with things on layer b
     Vec3 gravity{0, -9.81f, 0};
     int stepsPerSecond = 60;                            // of physics, and of every fixedUpdate
+    /// Which way round the game runs on a phone and a tablet: "landscape" (the wide way, either
+    /// way up), "portrait" (the tall way) or "both", where it turns with the device and the
+    /// interface follows (it is laid out inside what the screen leaves, see screenKeepsBack).
+    /// Written into the application's Info.plist when the game is built; nothing on a Mac.
+    std::string orientation = "landscape";
 
     /// What a new project starts with: the usual tags, eight named layers, and every layer meeting every other.
     GameSettings();

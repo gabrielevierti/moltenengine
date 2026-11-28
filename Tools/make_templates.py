@@ -313,9 +313,10 @@ def add_car(s, folder, layout, start, heading, gates=0, far=3000, name="Car", ri
         s.entity(name, (x, -0.041, z)).under(car)
         wheel = s.index()
         # The engine is behind, where the rocket is now, and drives the rear wheels: as the little car always did.
+        # The wheel is the whole leg since 1.3: the spring and the damper are its own fields.
         s.component("Wheel", radius=radius, grip=1.24 if is_front else 1.42, steerAngle=33 if is_front else 0, steersWith="steer", isDriven=not is_front,
-                    brakeTorque=1600 if is_front else 700, handbrakeTorque=0 if is_front else 3200)
-        s.component("Suspension", travel=0.15, springRate=30000, damping=2500, antiRoll=7000)
+                    brakeTorque=1600 if is_front else 700, handbrakeTorque=0 if is_front else 3200,
+                    travel=0.15, springRate=30000, damping=2500, antiRoll=7000)
         s.component("DeformableTire", pressure=2.0)
         s.entity("Spin").under(wheel)
         spin = s.index()

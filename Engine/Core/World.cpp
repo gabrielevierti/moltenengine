@@ -27,6 +27,11 @@
 
 namespace molten {
 
+Vec4& screenKeepsBack() {
+    static Vec4 keeps{0, 0, 0, 0};
+    return keeps;
+}
+
 void World::showPose(Entity entity, const std::shared_ptr<const GltfModel>& model, const GltfPose& pose) {
     if (model) showMesh(entity, model->assembled(pose));
 }

@@ -718,6 +718,7 @@ void registerKit() {
     ComponentRegistry::setDisplayName("SplineFollower", "Spline Follower");
     ComponentRegistry::setDisplayName("SplineRoad", "Spline Road");
     registry.setCategory("Joint", "Physics");
+    registry.setCategory("Spring", "Physics");
     registry.setCategory("Animator", "Animation");
     registry.setCategory("TwoBoneIK", "Animation");
     registry.setCategory("TimelinePlayer", "Animation");     // its .timeline is made in the Timeline window
@@ -757,7 +758,7 @@ void registerKit() {
     }
     registry.setCategory("AudioSource", "Audio");
     // The parts of a vehicle (what drives them is the game's code: the templates' scripts).
-    for (const char* name : {"VehicleBody", "Bumper", "Wheel", "Suspension", "DeformableTire", "Motor", "Wing", "Hinge", "Propeller"}) {
+    for (const char* name : {"VehicleBody", "Wheel", "DeformableTire", "Motor", "Wing", "Hinge", "Propeller"}) {
         registry.setCategory(name, "Vehicles");
     }
     registry.setCategory("VisualScript", "Scripts");

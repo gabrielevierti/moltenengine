@@ -1,10 +1,13 @@
 // DeviceExport.cpp
 #include "Assets/BuildAssets.hpp"
 #include "DeviceExport.hpp"
+#include "Core/TextFile.hpp"
+#include "Project/GameSettings.hpp"
 
 #include "Assets/AppIcon.hpp"
 
 #include <cctype>
+#include <optional>
 #include <cstdio>
 #include <filesystem>
 
@@ -63,6 +66,13 @@ std::string phoneAssetsFor(const Project& project, const std::string& buildFolde
     return out;
 }
 
+/// Which way round the project says its game runs (Settings/Game.settings); landscape if it does
+/// not say, which is what a project had before the setting was there.
+std::string orientationOf(const Project& project) {
+    std::optional<std::string> text = text::readFile(project.settingsDirectory() + "/Game.settings");
+    return text ? GameSettings::parse(*text).orientation : std::string("landscape");
+}
+
 }  // namespace
 
 std::string DeviceExport::script(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal,
@@ -86,7 +96,8 @@ std::string DeviceExport::script(const Project& project, const std::string& engi
          " -DMOLTEN_IOS_VERSION=" + shellQuoted(project.version.empty() ? std::string("1.0") : project.version) + " -DMOLTEN_IOS_BUILD_NUMBER=\"$BUILD_NUMBER\"" +
          " -DMOLTEN_IOS_ICON=" + shellQuoted(phoneIconFor(project.iconFile(engineRoot), build)) +
          " -DMOLTEN_IOS_ASSETS=" + shellQuoted(phoneAssetsFor(project, build)) +
-         " -DMOLTEN_IOS_DEVELOPMENT=" + std::string(isDevelopment ? "ON" : "OFF") + " || exit 1\n";
+         " -DMOLTEN_IOS_DEVELOPMENT=" + std::string(isDevelopment ? "ON" : "OFF") +
+         " -DMOLTEN_IOS_ORIENTATION=" + shellQuoted(orientationOf(project)) + " || exit 1\n";
     if (goal == Goal::OpenInXcode) {
         s += "echo '== Opening it in Xcode: choose the MoltenPlayer scheme and your device, and press Run'\n";
         s += "open \"$BUILD/MoltenMetalEngine.xcodeproj\" || exit 1\n";

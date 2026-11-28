@@ -205,7 +205,7 @@ void drawColliderOf(EditorContext& editor, Entity entity, Vec4 color, int depth)
             }
         }
     }
-    // A vehicle hits walls with the corners of a box of its size, and with its Bumpers: drawn in orange.
+    // A vehicle hits walls with the corners of a box of its size: drawn in orange.
     if (const kit::VehicleBody* vehicle = scene.get<kit::VehicleBody>(entity)) {
         Quat rotation;
         Vec3 worldPosition, worldScale;
@@ -228,7 +228,6 @@ void drawColliderOf(EditorContext& editor, Entity entity, Vec4 color, int depth)
         // Its middle of mass, and where its front is.
         lines.line(worldPosition, worldPosition + rotate(rotation, Vec3{0, 0, -0.6f * vehicle->size.z}), orange * Vec4{1, 1, 1, 0.7f});
     }
-    if (scene.get<kit::Bumper>(entity)) lines.sphere(transform->worldPosition(), 0.08f, Vec4{1.0f, 0.55f, 0.15f, color.w}, 10);
     // A Light Probe Volume: its box, along the world's axes, and its probes (a few of them, if many).
     if (const kit::LightProbeVolume* volume = scene.get<kit::LightProbeVolume>(entity)) {
         const Vec4 blue{0.45f, 0.75f, 1.0f, color.w};

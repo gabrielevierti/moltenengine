@@ -193,7 +193,6 @@ void placeIn(const Scene& scene, Entity entity, Entity above, Vec3& position, Qu
 struct WheelPart {
     Entity entity;
     Wheel* wheel;
-    const Suspension* suspension;
     const DeformableTire* tire;
     // Worked out once a step:
     float travel, springRate, damping, antiRoll, stiffness, grip, rolling;
@@ -211,7 +210,6 @@ struct Parts {
     std::vector<WheelPart> wheels;
     std::vector<WingPart> wings;
     std::vector<Propeller*> propellers;
-    std::vector<Bumper*> bumpers;
     std::vector<Hinge*> hinges;
     // Its body's own colliders (on it or under it): what it hits the world with.
     struct BodyShape {
@@ -240,13 +238,14 @@ Parts gather(Scene& scene, Entity self, const Controls& controls) {
         WheelPart part{};
         part.entity = entity;
         part.wheel = &wheel;
-        part.suspension = scene.get<Suspension>(entity);
         part.tire = scene.get<DeformableTire>(entity);
-        // Without a suspension: a leg that hardly gives.
-        part.travel = part.suspension ? std::max(part.suspension->travel, 0.01f) : 0.03f;
-        part.springRate = part.suspension ? part.suspension->springRate : 400000.0f;
-        part.damping = part.suspension ? part.suspension->damping : 9000.0f;
-        part.antiRoll = part.suspension ? part.suspension->antiRoll : 0.0f;
+        // A travel of nothing is a rigid leg: it gives a very little, so that the tire still
+        // tells the body what the road does.
+        const bool gives = wheel.travel > 0.001f;
+        part.travel = gives ? std::max(wheel.travel, 0.01f) : 0.03f;
+        part.springRate = gives ? wheel.springRate : 400000.0f;
+        part.damping = gives ? wheel.damping : 9000.0f;
+        part.antiRoll = gives ? wheel.antiRoll : 0.0f;
         float pressure = part.tire ? std::max(part.tire->pressure, 0.3f) : 2.2f;
         part.stiffness = part.tire ? part.tire->stiffness * pressure / 2.2f : 0.0f;
         // Soft tires put more rubber on the road, up to a point, and take more work to roll.
@@ -283,15 +282,6 @@ Parts gather(Scene& scene, Entity self, const Controls& controls) {
             propeller.hasMount = true;
         }
         parts.propellers.push_back(&propeller);
-    });
-    scene.each<Bumper, Transform>([&](Entity entity, Bumper& bumper, Transform& transform) {
-        if (!isOurs(entity, transform)) return;
-        if (!bumper.hasMount) {
-            Quat rotation;
-            placeIn(scene, entity, self, bumper.mount, rotation);
-            bumper.hasMount = true;
-        }
-        parts.bumpers.push_back(&bumper);
     });
     scene.each<Motor, Transform>([&](Entity entity, Motor& motor, Transform& transform) {
         if (!parts.motor && isOurs(entity, transform)) parts.motor = &motor;
@@ -773,7 +763,6 @@ void VehicleBody::fixedUpdate(World& world, Entity self, float dt) {
                 pressAgainstScene(world, self, body, local, body.mass * 160.0f, body.mass * 9.0f, h);
             }
         }
-        for (const Bumper* bumper : parts.bumpers) pressAgainstScene(world, self, body, bumper->mount, body.mass * 140.0f, body.mass * 10.0f, h);
         body.integrate(h);
     }
     isOnGround = touches;
@@ -821,8 +810,8 @@ void Wheel::update(World& world, Entity self, float) {
     Scene& scene = world.scene;
     Transform* transform = scene.get<Transform>(self);
     if (!transform) return;
-    const Suspension* suspension = scene.get<Suspension>(self);
-    float travel = suspension ? std::max(suspension->travel, 0.01f) : 0.03f;
+    const Wheel* leg = scene.get<Wheel>(self);
+    float travel = leg && leg->travel > 0.001f ? std::max(leg->travel, 0.01f) : 0.03f;
     // Hanging at the end of its spring: on the ground that puts the tire's lowest point
     // exactly on the road, because the ray that found the road is the same length.
     transform->position = restPosition + rotate(restRotation, Vec3{0, state.compression - travel * 0.5f, 0});
@@ -960,8 +949,7 @@ Entity makeCar(World& world, Vec3 position, const std::string& engine, const std
         wheel.isDriven = drive == "all" || (isFront ? drive == "front" : drive != "front");
         wheel.brakeTorque = isFront ? 3300.0f : 1250.0f;         // most of the braking in front, where the weight goes: the rear must not lock first
         wheel.handbrakeTorque = isFront ? 0.0f : 5400.0f;
-        scene.add(entity, wheel);
-        scene.add(entity, Suspension{});
+        scene.add(entity, wheel);          // its leg is part of it: travel, springRate, damping, antiRoll
         scene.add(entity, DeformableTire{});
         addChild(world, entity, "Spin", Vec3{0, 0, 0});
     }
@@ -1026,22 +1014,18 @@ Entity makeAirplane(World& world, Vec3 position) {
         wheel.brakeTorque = i < 2 ? 420.0f : 0.0f;
         wheel.steerAngle = i == 2 ? 24.0f : 0.0f;
         wheel.steersWith = "yaw";
+        wheel.travel = 0.3f;
+        wheel.springRate = 57750;
+        wheel.damping = 5775;
+        wheel.antiRoll = 0;
         scene.add(entity, wheel);
-        Suspension leg;
-        leg.travel = 0.3f;
-        leg.springRate = 57750;
-        leg.damping = 5775;
-        leg.antiRoll = 0;
-        scene.add(entity, leg);
         addChild(world, entity, "Spin", Vec3{0, 0, 0});
     }
     Entity propeller = addChild(world, plane, "Propeller", Vec3{0, -0.05f, -2.5f});
     scene.add(propeller, Propeller{});
     addChild(world, propeller, "Blades", Vec3{0, 0, 0});
-    // What must not touch the ground and sometimes does.
-    const Vec3 hard[7] = {{0, 0, -2.4f}, {0, 0.3f, 5.0f}, {-5.45f, 0.3f, 0.3f}, {5.45f, 0.3f, 0.3f}, {0, -0.75f, 0.5f}, {0, 1.2f, 0.4f}, {0, 1.7f, 4.7f}};
-    const char* const hardNames[7] = {"Bumper Nose", "Bumper Tail", "Bumper Tip L", "Bumper Tip R", "Bumper Belly", "Bumper Roof", "Bumper Fin"};
-    for (int i = 0; i < 7; i++) scene.add(addChild(world, plane, hardNames[i], hard[i]), Bumper{});
+    // What must not touch the ground and sometimes does: the body's own box stops at the ground
+    // and at walls, which is what Bumpers used to be for one point at a time (taken out in 1.3).
     return plane;
 }
 
@@ -1051,19 +1035,19 @@ namespace molten::kit {
 
 MOLTEN_COMPONENT(VehicleBody, MOLTEN_FIELD(mass).range(50, 20000), MOLTEN_FIELD(size).help("Width, height, length: how hard it is to turn, and the box that hits walls (orange in the Scene view when it is selected)"),
                  MOLTEN_FIELD(inertia).help("Per kilogram about x, y, z. Zero works it out from the size"), MOLTEN_FIELD(dragArea),
-                 MOLTEN_FIELD(hitsWithItsBox).help("With no colliders of its own: the corners of a box of its size stop at walls (off: only its Bumpers do). "
+                 MOLTEN_FIELD(hitsWithItsBox).help("With no colliders of its own: the corners of a box of its size stop at walls. "
                                                        "Give it colliders (a Box Collider, a convex Mesh Collider of its body, on it or under it) and it hits with those"),
                  MOLTEN_FIELD(stability).range(0, 1).help("Stability control: catches a slide past Drift Angle, and eases the engine. 0 is off"),
                  MOLTEN_FIELD(driftAngle).range(2, 45).help("Degrees the car may slide off its line before stability control steps in: a drift"),
                  MOLTEN_FIELD(slideGrip).range(0, 1).help("Grip a sliding tire keeps, as a share of its best: low is ice, 0.8 a car that can be held in a slide"),
                  MOLTEN_FIELD(startVelocity).help("In its own axes: -z is forward. For starting on the move"))
-MOLTEN_COMPONENT(Bumper, MOLTEN_FIELD(friction).range(0, 1.5f))
 MOLTEN_COMPONENT(Wheel, MOLTEN_FIELD(radius).range(0.05f, 1.5f), MOLTEN_FIELD(grip).range(0.2f, 2), MOLTEN_FIELD(steerAngle).range(-50, 50).help("Degrees at full lock. 0 does not steer"),
                  MOLTEN_FIELD(steersWith).choices({"steer", "yaw"}).help("steer: less lock at speed, as a car. yaw: the pedals, as an aeroplane's nose wheel"),
                  MOLTEN_FIELD(isDriven).help("A Motor on the vehicle turns it"), MOLTEN_FIELD(brakeTorque), MOLTEN_FIELD(handbrakeTorque),
-                 MOLTEN_FIELD(antiLock).help("Eases the brake when the wheel locks, so that it keeps gripping and steering"))
-MOLTEN_COMPONENT(Suspension, MOLTEN_FIELD(travel).range(0.01f, 1), MOLTEN_FIELD(springRate), MOLTEN_FIELD(damping),
-                 MOLTEN_FIELD(antiRoll).help("How strongly it is tied to the wheel on the other side"))
+                 MOLTEN_FIELD(antiLock).help("Eases the brake when the wheel locks, so that it keeps gripping and steering"),
+                 MOLTEN_FIELD(travel).range(0, 1).help("Meters the leg gives, from fully out to fully in; the wheel stands in the middle. 0 is a rigid leg"),
+                 MOLTEN_FIELD(springRate).help("Newtons per meter the spring is squeezed"), MOLTEN_FIELD(damping).help("Newton seconds per meter: how much the damper slows the spring"),
+                 MOLTEN_FIELD(antiRoll).help("How strongly it is tied to the wheel on the other side: it keeps the body flat in a corner"))
 MOLTEN_COMPONENT(DeformableTire, MOLTEN_FIELD(pressure).range(0.5f, 3.5f).help("In bar. Softer tires flatten and grip more, and roll harder"), MOLTEN_FIELD(stiffness))
 MOLTEN_COMPONENT(Motor, MOLTEN_FIELD(engine).choices({"i4", "i5", "i6", "v8", "v12", "diesel", "electric"}), MOLTEN_FIELD(tractionControl), MOLTEN_FIELD(soundFolder).picks("folder"))
 MOLTEN_COMPONENT(Wing, MOLTEN_FIELD(area).range(0.05f, 200).help("Square meters"), MOLTEN_FIELD(aspect).range(0.3f, 30).help("Span squared over area: long thin wings lift better"),

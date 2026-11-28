@@ -125,6 +125,20 @@ private:
         ui::tooltip("The scene the exported game opens on");
         changed |= ui::checkbox("Splash Screen", project.showsSplash);
         ui::tooltip("The exported game opens with the engine's splash screen");
+
+        // Which way round it runs on a phone and a tablet. Kept with the game's settings, and
+        // written into the application's Info.plist when it is built.
+        {
+            GameSettings settings = editor.engine.settings;
+            const std::vector<std::string> ways = {"landscape", "portrait", "both"};
+            int way = settings.orientation == "portrait" ? 1 : settings.orientation == "both" ? 2 : 0;
+            if (ui::combo("Orientation", way, {"Landscape", "Portrait", "Both"})) {
+                settings.orientation = ways[size_t(way)];
+                saveGameSettings(editor, settings);
+            }
+            ui::tooltip("Which way round the game runs on a phone and a tablet. Both lets it turn with the device.\n"
+                        "The interface stays inside what the screen leaves it either way: not under the notch, not behind the home bar");
+        }
         {
             // Its icon: the engine's until the game has one of its own.
             std::string iconFile = project.iconFile(findRootDirectory());

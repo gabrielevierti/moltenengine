@@ -588,6 +588,7 @@ bool readSceneAsWritten(const std::string& text, Scene& scene, std::vector<Named
     // declared the lines are kept as text instead.
     const ComponentType* componentType = nullptr;
     bool keepsComponentLines = false;
+    bool hadBumpers = false;            // the scene was written when a vehicle had Bumpers (see below)
 
     while (std::getline(stream, line)) {
         Words words(line);
@@ -750,6 +751,21 @@ bool readSceneAsWritten(const std::string& text, Scene& scene, std::vector<Named
         } else if (block == Block::Entity) {
             if (key == "component") {
                 std::string typeName = words.string();
+                // Components that were taken out, so that a scene written before keeps working:
+                //   Suspension (until 1.3) was the spring of a Wheel on the same entity, and is
+                //   now part of it -- its four fields have the names they had, so the lines that
+                //   follow are simply read onto the Wheel.
+                //   Bumper (until 1.3) was one point of a vehicle that must not go through walls;
+                //   the body's own box does that now, so the lines are let go and the box turned
+                //   on (retireOldBumpers, below).
+                if (typeName == "Suspension") {
+                    typeName = "Wheel";
+                } else if (typeName == "Bumper") {
+                    hadBumpers = true;
+                    componentType = nullptr;
+                    keepsComponentLines = false;
+                    continue;
+                }
                 componentType = ComponentRegistry::instance().find(typeName);
                 if (componentType) componentType->add(scene, entity);
                 keepsComponentLines = componentType == nullptr;
@@ -970,6 +986,19 @@ bool readSceneAsWritten(const std::string& text, Scene& scene, std::vector<Named
     if (created) {
         *created = entities;
         created->insert(created->end(), nested.begin(), nested.end());
+    }
+    // A scene whose vehicles leaned on Bumpers (one point each that must not go through a wall,
+    // taken out in 1.3) hits with the body's own box instead, which may have been turned off
+    // because the Bumpers were doing the work. Set through the reflection every component has,
+    // so that reading a scene still needs to know nothing of the kit.
+    if (hadBumpers) {
+        const ComponentType* body = ComponentRegistry::instance().find("VehicleBody");
+        const Field* hits = body ? body->findField("hitsWithItsBox") : nullptr;
+        if (hits) {
+            scene.each<Transform>([&](Entity whose, Transform&) {
+                if (void* vehicle = body->get(scene, whose)) hits->setValueText(vehicle, "1");
+            });
+        }
     }
     // A level of ray tracing saved when the levels sent several times the rays: the same level, as it is now.
     bringLightingQualityUpToDate(settings);

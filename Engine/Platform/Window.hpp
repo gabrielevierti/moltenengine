@@ -41,6 +41,12 @@ public:
     CA::MetalDrawable* nextDrawable();
 
     Vec2 sizeInPoints() const;
+    /// What the screen keeps for itself, in points: the width taken on the left, the height at the
+    /// top, the width on the right, the height at the bottom. On a phone that is the notch or the
+    /// island, the rounded corners and the bar at the bottom the home gesture uses; in a window on
+    /// a Mac it is nothing at all. Anything a player must see or touch belongs inside what is left
+    /// (the interface is laid out in it by itself: placeOnScreen in Kit/Kit.hpp).
+    Vec4 safeInsets() const;
     /// Pixels per point: 2 on a Retina display.
     float contentScale() const;
 

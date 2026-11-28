@@ -8,7 +8,6 @@
 #include "Core/Paths.hpp"
 #include "Game/Component.hpp"
 #include "Rendering/Particles.hpp"
-#include "Kit/Kit.hpp"
 #include "Script/Runtime.hpp"
 
 #include <stb_image_write.h>
@@ -298,6 +297,10 @@ void Engine::simulate(Game& game, double realDelta) {
         const Renderer::SceneView& view = renderer_->views[size_t(canvasView)];
         canvasSize = Vec2{float(view.width), float(view.height)} / pixelsPerPoint;
     }
+    // What the screen keeps for itself, for the interface to stay out of: the notch, the corners
+    // and the home bar on a phone; nothing on a Mac. In an editor the game is shown in a view of
+    // its own, which keeps nothing back -- a phone's bars are seen on the phone.
+    screenKeepsBack() = window_ && canvasView < 0 ? window_->safeInsets() : Vec4{0, 0, 0, 0};
     canvas_.begin(canvasSize, pixelsPerPoint);
     {
         Profiler::Scope timed(profiler, "Interface");       // in the editor, the editor's own windows too

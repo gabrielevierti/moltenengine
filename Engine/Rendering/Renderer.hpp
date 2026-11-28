@@ -579,6 +579,14 @@ private:
     void ensureShadowMap();
     View findView(Scene& scene, float aspect) const;
     void collectItems(Scene& scene, const View& view, std::vector<DrawItem>& items) const;
+    /// True when something drawn this frame reads where a thing was a frame ago: the motion blur,
+    /// and the rain and the snow, which streak and settle by how fast a surface moves. When
+    /// nothing does, the places of a frame ago are not looked up at all (one lookup an object a
+    /// view), and every instance says "still", which is what a zero matrix means.
+    bool wantsPreviousPlaces() const {
+        return settings.motionBlur || settings.weather.rain > 0.0f ||
+               (settings.weather.snowSettles && settings.weather.snowCover > 0.0f);
+    }
     int collectLights(Scene& scene, gpu::LightData* lights, gpu::FrameUniforms& frame, bool& sunCastsShadows) const;
     /// The cookies the lights of this picture ask for, in the array the shaders read: made again only
     /// when they are not the ones it holds.
@@ -595,7 +603,8 @@ private:
     void renderLightShadows(MTL::CommandBuffer* commandBuffer, const std::vector<DrawItem>& items);
     /// The light the volumetric lights give the air, over the whole picture (fragment_lights_in_air).
     void drawLightsInAir(MTL::RenderCommandEncoder* encoder);
-    std::vector<Batch> makeBatches(std::vector<const DrawItem*>& items, bool sortByState);
+    /// The runs of the same mesh and material, as instanced draws, into `into` (cleared first).
+    void makeBatches(std::vector<const DrawItem*>& items, bool sortByState, std::vector<Batch>& into);
     gpu::PassUniforms makePassUniforms(const Mat4& view, const Mat4& projection, Vec3 position, int width, int height,
                                        float nearPlane, float farPlane, double time) const;
 
@@ -619,7 +628,9 @@ private:
         uint32_t cascades = 0;
     };
     /// What casts into which cascade: only where its shadow can fall on something seen (Cascades::reaches).
-    std::vector<ShadowCaster> findShadowCasters(const std::vector<DrawItem>& items, const Cascades& cascades);
+    /// What casts into which cascade, into `into` (cleared first). The test is the same for every
+    /// item and reads nothing shared, so the items are shared among the cores (Core/Jobs).
+    void findShadowCasters(const std::vector<DrawItem>& items, const Cascades& cascades, std::vector<ShadowCaster>& into);
     /// The sun's shadow maps, every cascade in one pass (see Mesh.metal): a draw for each mesh
     /// with each material, however many cascades it reaches. Where that pass cannot be made
     /// (shaders without the extras), a pass for each cascade as before.
@@ -712,6 +723,18 @@ private:
     int frameIndex_ = 0;
     uint64_t frameNumber_ = 0;
     bool inPassCopy_ = false;               // the frame debugger is copying a pass's result: that pass is not one of the frame's
+    /// The lists a view is drawn from, kept between frames: cleared and filled again every view,
+    /// so that their memory is asked for once and not thirty thousand times an hour. (A fat
+    /// DrawItem array of a thousand things was allocated, grown and freed for every view of
+    /// every frame.) Nothing outside a view's drawing may hold on to them.
+    std::vector<DrawItem> items_;
+    std::vector<const DrawItem*> opaqueItems_, transparentItems_;
+    std::vector<ShadowCaster> casters_;
+    std::vector<Batch> opaqueBatches_, transparentBatches_;
+    std::vector<Batch> scratchBatches_;     // for the passes that batch once per shadow view or cascade
+    std::vector<gpu::InstanceData> batchInstances_;
+    /// Per piece of the parallel passes below, so that no two threads write the same vector.
+    std::vector<std::vector<ShadowCaster>> castersPerPiece_;
     /// What each pass of the frame drew: filled as the passes are made, and handed over whole
     /// at the start of the next frame (passTallies).
     std::vector<PassTally> tallies_, lastTallies_;

@@ -20,8 +20,8 @@ when a game needs it.
 - [x] Cascaded shadow maps; shadows of point and spot lights (1.3); frustum culling
 - [x] HDR, tone mapping, bloom, vignette, ambient occlusion
 - [~] Hardware ray tracing: sun shadows, reflections, one bounce of light; what is seen and what casts shadows chosen apart (1.3) — [ ] denoiser, point and spot light shadows traced
-- [~] Sky and clouds, height fog with shafts of light
-- [~] FFT ocean with foam, floating
+- [x] Sky and clouds, height fog with shafts of light
+- [x] FFT ocean with foam, floating
 - [x] Particles made of modules, streaks (rain), and on the GPU for hundreds of thousands of them (1.3)
 - [~] LOD Groups: a near and a far model — [ ] more levels, made automatically, cross-fading
 - [x] Quality levels and render scale
@@ -35,10 +35,11 @@ when a game needs it.
 
 **Audio**
 - [x] Looping voices with pitch and volume, layered engines
-- [~] Sounds placed in the world (volume and pan) — [ ] reverb, occlusion, buses
+- [x] Sounds placed in the world (volume and pan), muffled by the walls between them and the ears; groups with their own
+      volume, mute and reverb send; ducking; Reverb Zones with presets (1.3)
 
 **Animation**
-- [~] glTF skeletons, skinning on the GPU (on the processor where the kernel is missing), clips with easing between them
+- [x] glTF skeletons, skinning on the GPU (on the processor where the kernel is missing), clips with easing between them (blend shapes are their own line below)
 
 **Interface and input**
 - [x] Text, buttons, panels, images, gauges, touch buttons and stick; anchors; scales with the screen
@@ -53,7 +54,9 @@ when a game needs it.
 
 **Platforms**
 - [x] macOS
-- [~] iOS and iPadOS — [ ] orientation and safe areas, haptics
+- [~] iOS and iPadOS, with the orientation the project asks for (Project Settings > Game) written into the
+      application, and the interface laid out inside what the screen leaves it -- not under the notch or the
+      island, not behind the home bar (1.3) — [ ] haptics
 
 **Examples**
 - [x] Driving: a circuit, a Fiat 500 from its parts, four rivals, start lights, pit stops, weather, menus, touch controls
@@ -106,7 +109,11 @@ reach the App Store.
       compiler is installed; a mistake stops there, not as a magenta screen; the engine loads them when no source is newer.
       [ ] For iPhone too; a pipeline cache (binary archives)
 - [~] **MetalFX upscaling**: below render scale 1, the picture is made the screen's size by MetalFX's spatial scaler.
-      [ ] The temporal scaler with temporal anti-aliasing (it needs motion vectors and a jittered camera)
+      [ ] The temporal scaler with temporal anti-aliasing. Three things first, and none of them is there:
+      the jitter put into the projection (`PassUniforms::jitter` is declared and nothing writes it), a
+      motion-vector target written per object by the scene pass (the motion blur reprojects the depth by
+      the camera alone, which knows nothing of what moved), and a depth texture MetalFX can read (the
+      scene's is memoryless)
 - [x] **Dynamic resolution**: the scene drawn smaller while the GPU is behind the target frame rate, larger again when it is not
 - [x] **Signing and stores**: from the Build window, an iPhone game archived and sent to App Store Connect (TestFlight, then
       review); a Mac game signed with the Developer ID and notarized. [ ] The Mac App Store
@@ -202,12 +209,44 @@ reach the App Store.
 - [ ] **Indirect command buffers and GPU-driven culling**, when scenes are large enough to need them
 - [ ] **visionOS**: the game in a window, then immersive
 - [ ] **Spatial audio** through PHASE: real 3D sound, occlusion, reverb from the room
-- [ ] Audio buses, effects, reverb zones, ducking, adaptive music
+- [~] [x] Audio buses, reverb zones, ducking — [ ] adaptive music, and effects of a group's own beside the reverb
 - [~] [x] Ragdolls, [x] cloth (1.3), [x] ropes with links — [ ] soft bodies, destruction
 - [ ] Continuous collision detection (fast bullets)
 - [~] Multiplayer: [x] a host, a server and those who join, on a local network or by address (1.2) — [ ] finding games without typing an address, Game Center matches between friends, taking over when the host leaves; prediction and rollback only for a game made for it
 - [ ] Occlusion culling, HLOD, world streaming, additive scenes — for large worlds
-- [ ] FBX and USD import (glTF covers most models today; a character from a library of animations is brought in as .glb: see Docs/MakingGames.md)
+- [x] FBX, OBJ, Collada, STL and PLY import, every one brought to the engine's way (ufbx; FBX with its skeletons and
+      animations) — [ ] USD
 - [ ] Compressed textures (ASTC), streamed audio, asset bundles
 - [ ] A 2D engine: sprites, atlases, tilemaps, 2D physics and lights — almost an engine of its own; only for a 2D game
 - [ ] Modding support
+
+What the reading of the whole engine in November 2026 found, and was written nowhere (AUDIT.md):
+- [~] **A job system** (1.3): one pool, made once, as many threads as the machine has cores but one, with
+      the thread that asks working too (`jobs::forEach`, Core/Jobs). The physics' narrow phase uses it, where
+      it used to start up to seven threads on every step. Long work keeps a thread of its own on purpose
+      (reading a scene ahead, baking the probes, the clouds' noise: seconds each, which would hold the pool).
+      The particles the processor keeps are stepped on it (an emitter writes only its own), and so is the
+      search for what casts a shadow into each cascade (1.3). Collecting and culling stay on one core on
+      purpose: a thousand items cost less to walk than the pool costs to hand them out. [ ] Animation
+- [x] **The frame's lists asked for once** (1.3): the items of a view, what is seen and seen through, the casters
+      and the batches were vectors made, grown and freed for every view of every frame -- a fat array of a
+      thousand things, several times over. They are kept and cleared instead, and where a thing was a frame
+      ago is looked up only when something reads it (the motion blur, the rain, the snow): measured on four
+      cores, 155-180 us a frame for a thousand things in two views became 40-60, about 3x
+- [ ] **The line between the engine and a game**: the engine holds a particular game's vocabulary
+      (character mover, health, damage, weapons, drive and flight controls, motors, wings), nine of
+      them twice over, shadowed by a script of the same name in a template. Decide it once, apply it:
+      the engine general, the templates specific
+- [~] **The tests** (1.3): 84 files and 2,485 checks. `./build.command --tests` builds them and runs
+      them (`ctest -L unit`, no GPU needed), so they are one command away instead of a CMake flag nobody
+      remembers. [ ] Whether they run by themselves — in the plain build, or on a commit — is still open:
+      left to be asked for, they are only run when somebody suspects something, which is not when a check
+      earns its keep
+- [x] **What was decided and done** (1.3): Bumper taken out; the Wheel is the whole leg, its spring, damper
+      and anti-roll bar its own fields, as Unity's WheelCollider is one component; `Physics > Spring` added,
+      the soft counterpart of a Joint. Scenes written before are read with their Suspension brought onto the
+      wheel and their Bumpers let go (Scene/SceneFile)
+- [ ] **Video**: nothing reads a video file, so there are no cutscenes and no attract screen
+- [ ] **Crash reports** from a played game: there is a profiler for a frame that is slow and nothing for
+      a frame that is the last one
+- [ ] **The project's website** is 307 lines of HTML, the thinnest part of the repository

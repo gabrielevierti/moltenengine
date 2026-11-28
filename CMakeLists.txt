@@ -117,6 +117,16 @@ if(MOLTEN_IOS)
     set(MOLTEN_IOS_BUILD_NUMBER "1" CACHE STRING "The build's number: higher for each one sent to the App Store")
     set(MOLTEN_IOS_ICON "${CMAKE_SOURCE_DIR}/Assets/Branding/icon.png" CACHE FILEPATH "A square picture for the application's icon")
     option(MOLTEN_IOS_DEVELOPMENT "A development build: the game shows its statistics when three fingers land on the screen" OFF)
+    # Which way round the game runs: the project's own setting (Settings/Game.settings), which the
+    # editor's export passes on. The interface stays inside what the screen leaves either way.
+    set(MOLTEN_IOS_ORIENTATION "landscape" CACHE STRING "landscape, portrait or both")
+    if(MOLTEN_IOS_ORIENTATION STREQUAL "portrait")
+        set(MOLTEN_IOS_ORIENTATIONS "<string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string>")
+    elseif(MOLTEN_IOS_ORIENTATION STREQUAL "both")
+        set(MOLTEN_IOS_ORIENTATIONS "<string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string>")
+    else()
+        set(MOLTEN_IOS_ORIENTATIONS "<string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string>")
+    endif()
 
     set(MOLTEN_IOS_GAME_SOURCES "")
     set(MOLTEN_IOS_RESOURCES ${CMAKE_SOURCE_DIR}/Shaders ${CMAKE_SOURCE_DIR}/Assets)

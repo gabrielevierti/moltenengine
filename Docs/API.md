@@ -889,27 +889,7 @@ All of them take a World, so a game built from them can be played without a scre
 - `struct LoadingScreen` — What is under it in the Hierarchy (a picture, "{loading:percent}", a bar of "loading") is shown while a scene loads in the background, and hidden otherwise. Put it in the scene that starts the loading: the menu, the level being left.
 - `struct Spawner` — Spawns a prefab again and again around its entity: enemies, pickups, rain. In waves, if `count` says how many a wave has; reusing what was put back (World::take, Lifetime) so that hundreds come and go without being made and destroyed each time.
 - `struct HudText` — Text on the screen. {name} in the text is replaced with a shared value: "Coins: {score}". `text` may hold values of the game in braces: "{score}" its number, "{abs:off|on}" a word for it, "{lap:time}" seconds as a time (1:07.4).
-- `inline Vec2 placeOnScreen(Vec2 screen, Vec2 anchor, Vec2 offset);` — Where a piece of interface is on a screen of a size: its middle.
-- `struct UIPanel` — A rectangle of color: a background for other pieces, a frame, a divider.
-- `struct UIImage` — A picture: an icon, a logo, a portrait. `picture` is a file of Assets.
-- `struct UIButton` — A button to click or to tap. While a finger (or the mouse) is on it, it holds a button action, as a key would; let go on it, it can also add to a shared value and load a scene: "Play" loads the first level, "+" adds one to {count}.
-- `struct UIGauge` — A dial that shows a shared value: a speedometer, a rev counter, a boost gauge. An arc that fills, marks with numbers along it, a needle, and the value in the middle.
-- `struct UIArc` — An arc of a ring, filled as far as a shared value says (all of it with no value): a dial's track, a timer's ring, a cooldown. Thickness as large as the radius makes a disc.
-- `struct UIMarks` — Marks along an arc, long and numbered at each `every`, short between: a dial's scale.
-- `struct UINeedle` — A needle turned as far along an arc as a shared value says.
-- `struct UIBar` — A bar that shows a shared value as a share of its most: health, fuel, progress.
-- `struct TouchStick` — A stick for a thumb, drawn on the screen: for phones and tablets, where there are no keys. It pushes two axis actions ("moveX" and "moveZ" unless told otherwise), so a game written for a keyboard or a controller is played by touch without changing a line. With a mouse, press on it and drag: that is how it is tried on a Mac.
-- `struct TouchButton` — A round button for a thumb, drawn on the screen: it holds a button action ("jump", "fire") while a finger, or the mouse, is on it.
-- `struct Goal` — Watches a shared value. When it reaches the target the game is won: a message appears, the shared value "won" becomes 1, and after a moment the next scene loads.
-- `struct RestartWhenBelow` — Starts the scene over when its entity falls below a height: the player fell off.
-- `struct ConstantSpeed` — Keeps a body moving at one speed whatever it bounces off: the ball of a brick game.
-- `struct Breakable` — Removed when something bumps into it: a brick, a crate, a target.
-- `struct Explosion` — A blast: once, when it appears, it pushes the bodies around it away and hurts what has Health. Put it on an entity with a particle emitter (Burst at Start) and a Lifetime, and that entity is an explosion to spawn wherever one is needed.
-- `struct Flicker` — Makes a light waver like a flame.
-- `struct AudioSource` — Plays a sound from its entity: music, an ambience, an engine. Starts with the scene, or when something calls play().
-- `struct Buoyancy` — Makes a body float: below `waterLevel` it is pushed up, the more the deeper it is, and slowed as water slows things. On an entity with a RigidBody.
-- `struct Boat` — A boat: pushed ahead and turned by its rudder, only while it floats. With a Buoyancy and a RigidBody. Driven by the move actions (W/S and A/D, the left stick), or by `throttle` and `steer` from code with `usesInput` off. It makes its Buoyancy's lengthwise drag small, as a hull's is. Writes the values "speed" (km/h) and "knots".
-- `void registerKit();` — Makes sure the kit's components are known even to a program that never mentions them.
+- `inline Vec2 placeOnScreen(Vec2 screen, Vec2 anchor, Vec2 offset);` — Where a piece of interface is on a screen of a size: its middle. Where a piece of interface anchored like this belongs, in points. The anchor runs from 0 to 1 over what is left of the screen once what it keeps for itself is taken off, so that a button in a corner is in the corner the player can see and reach, and not under the notch or behind the home bar. The offset is then in points from there, as it always was.
 
 ### PlayerMover
 
@@ -993,120 +973,9 @@ All of them take a World, so a game built from them can be played without a scre
 - `std::string align = "Auto";` — Which way the words run from where it is: "Left", "Center", "Right", or "Auto": by the side of the screen it is anchored to (left on the left, right on the right, centered between).
 - `static std::string filled(const World& world, const std::string& text);` — The text with the values filled in: {name} is a shared value (a whole number as one, others with a decimal), {name:0} rounded to a whole number, {name:percent} a share as a percentage, {name:time} seconds as a clock, {name:A|B|C} the word the value counts to.
 
-### UIPanel
-
-- `float border = 0;` — the width of a line around it, in points; 0 for none
-
-### UIButton
-
-- `std::string action;` — a button action it holds while pressed: "jump"; empty for none
-- `bool isRound = false;` — a circle of `radius` instead of a box of `size`: a thumb's button
-- `bool onlyOnTouchScreens = false;` — hidden until the screen is touched: for a game that also has keys
-- `std::string scene;` — a scene it loads when clicked: "Scenes/Level1.scene"; empty for none
-- `std::string value;` — a shared value it adds `amount` to when clicked; empty for none
-- `std::string font;` — of its label: a font of Assets; empty for the game's own
-- `bool wasClicked = false;` — true for the frame it was clicked in: for scripts that ask
-
-### UIGauge
-
-- `float most = 200.0f;` — the value at the end of the arc
-- `float numbersEvery = 20.0f;` — a numbered mark at each multiple of this (0: none)
-- `float numbersScale = 1.0f;` — the numbers as written: 0.001 writes rpm in thousands
-- `float redFrom = 0.0f;` — where the red part of the arc starts, as a share (0: none)
-- `bool showsValue = true;` — the value itself, large, in the middle
-- `float shown = 0;` — eased toward the value: a needle has weight
-
-### UIArc
-
-- `std::string value;` — filled as far as this value is of `most`; empty: all of it
-- `float shown = 0;` — eased toward the value
-
-### UIMarks
-
-- `float radius = 62.0f;` — of their outer ends
-- `float most = 200.0f;` — the value at the end of the arc
-- `float every = 20.0f;` — a numbered mark at each multiple of this
-- `float numbersScale = 1.0f;` — the numbers as written: 0.001 writes rpm in thousands
-
-### UINeedle
-
-- `float radius = 60.0f;` — its length
-
-### TouchStick
-
-- `std::string horizontal = "moveX", vertical = "moveZ";` — the axis actions it pushes
-- `Vec2 anchor{0, 1};` — the lower left corner
-- `Vec2 offset{120, -120};` — to the middle of its base
-- `float radius = 62.0f;` — of its base, in points
-- `bool verticalIsReversed = false;` — up on the stick is -1 as it is: forward for "moveZ"
-- `bool onlyOnTouchScreens = false;` — hidden until the screen is touched: for a game that also has keys
-- `Vec2 knob{0, 0};` — where the thumb has dragged the knob to, in points
-
-### TouchButton
-
-- `Vec2 anchor{1, 1};` — the lower right corner
-- `Vec2 offset{-90, -110};` — to its middle
-
-### Goal
-
-- `std::string nextScene;` — empty: stay here
-- `float delay = 2.5f;` — seconds the message shows before the next scene
-
-### ConstantSpeed
-
-- `Vec3 startDirection{0.4f, 0, -1};` — where it goes first
-- `float minimumAlongZ = 0.35f;` — never travel flatter than this share of the speed: no endless side to side
-
-### Breakable
-
-- `std::string by;` — if set: only when hit by the entity with this name
-- `std::string effect;` — a prefab spawned where it was
-
-### Explosion
-
-- `float force = 12.0f;` — the speed given to a body at the center; less farther out
-- `float flashSeconds = 0.35f;` — how long the entity's light, if it has one, takes to fade
-
-### Flicker
-
-- `float amount = 0.35f;` — how far the brightness strays, as a share of itself
-
-### AudioSource
-
-- `std::string clip;` — a sound in Assets: "Audio/music.wav"
-- `float pitch = 1.0f;` — 2 is an octave up and twice as fast
-- `std::string group = "Effects";` — which volume it follows: Effects, Music, Voices, Interface, or the game's own
-- `bool comesFromHere = false;` — heard from where its entity is: louder near, from its side, muffled behind walls
-- `float fullWithin = 6;` — with comesFromHere: meters within which it is at full volume
-- `float silentBeyond = 60;` — and beyond which it is not heard
-- `uint32_t sound = 0;` — what is playing; 0 for nothing
-
-### Buoyancy
-
-- `float waterLevel = 0;` — the height of the water's surface, where there is no Water component: then its waves are followed
-- `float lift = 2.0f;` — times its weight when fully under: above 1 it floats, below it sinks slowly
-- `float depth = 0.5f;` — how far under it is fully under: about half its height
-- `float drag = 2.5f;` — how quickly the water stops it
-- `Vec3 hull{0, 0, 0};` — A hull: half its size each way (a boat's, a raft's, a crate's). Then it is held up at its four lower corners, each as deep as the water is there: it rocks on the waves, lists when one side is lower and rights itself. Zero: held up at its middle only. It needs its RigidBody to rotate.
-- `float turnDrag = 1.5f;` — how quickly the water stops it turning
-- `Vec3 current{0, 0, 0};` — the water's flow, meters per second: a river carries what floats on it
-- `float lengthDrag = 1;` — of `drag`, along its length (its -z): a hull cuts through the water ahead
-- `float underNow = 0;` — how much of it is under, 0 to 1
-
-### Boat
-
-- `float acceleration = 5;` — meters per second, per second, at full throttle
-- `float topSpeed = 12;` — meters per second
-- `float turnSpeed = 45;` — degrees per second at full rudder and full speed
-- `float reverse = 0.4f;` — of the acceleration, going backwards
-- `float throttle = 0;` — -1 astern to 1 full ahead
-- `float steer = 0;` — -1 left to 1 right
-- `std::string sound;` — its engine: a sound of Assets that loops, louder and higher with the throttle; empty for silence
-- `float speed = 0;` — along the way it points, now
-
 ## Kit/Vehicles.hpp
 
-The parts machines are made of, each a component of its own: a body that moves and turns, wheels, suspensions, tires that flatten, an engine behind a gearbox, wings, hinges for the surfaces that move, a propeller. A car is a body with four wheels and a motor; an aeroplane is a body with wings, a tail, three wheels and a propeller; a trike, a hovercraft with fins, a glider or a truck with six wheels are other ways of putting the same parts together.
+The parts machines are made of, each a component of its own: a body that moves and turns, wheels on their own springs, tires that flatten, an engine behind a gearbox, wings, hinges for the surfaces that move, a propeller. A car is a body with four wheels and a motor; an aeroplane is a body with wings, a tail, three wheels and a propeller; a trike, a hovercraft with fins, a glider or a truck with six wheels are other ways of putting the same parts together.
 
 How they fit:
 
@@ -1132,11 +1001,9 @@ Like the rest of the kit these take a World, and are driven in tests without a s
 
 - `struct Body6` — A rigid body with rotation: where it is, how it moves, and what is pushing it this step.
 - `struct Controls` — What whoever is at the controls wants, for the parts to read.
-- `struct VehicleBody` — The thing that has mass. Everything below it in the hierarchy that is a part (Wheel, Wing, Motor, Propeller, Bumper...) pushes on it.
-- `struct Bumper` — A point of a vehicle that must not go through things: a nose, a wingtip, a roll bar. On a child entity of a VehicleBody.
+- `struct VehicleBody` — The thing that has mass. Everything below it in the hierarchy that is a part (Wheel, Wing, Motor, Propeller...) pushes on it.
 - `struct WheelState` — One wheel as the simulation sees it. Read it for sounds, skid marks, dials.
-- `struct Wheel` — A wheel. Put it on a child of a VehicleBody, where the wheel is when the vehicle stands. The entity is moved with the suspension and steered; a child called "Spin" is turned as the wheel turns: put the wheel's model there, with its axle along x. Alone it is a rigid wheel on a rigid leg; add Suspension and DeformableTire to it.
-- `struct Suspension` — A spring and a damper between a Wheel and the body. On the same entity as the Wheel.
+- `struct Wheel` — A wheel on its leg: the spring, the damper and the rubber together, as Unity's WheelCollider is one component and not three. Put it on a child of a VehicleBody, where the wheel is when the vehicle stands. The entity is moved with the spring and steered; a child called "Spin" is turned as the wheel turns: put the wheel's model there, with its axle along x.  `travel` of 0 is a wheel on a rigid leg. Add DeformableTire for a tire that flattens. (Until 1.3 the spring was a Suspension component of its own; a scene from before is read with its numbers brought onto the wheel, see Scene/SceneFile.)
 - `struct DeformableTire` — Air in the tire of a Wheel: it flattens under load, more when soft; a soft tire grips a little more and rolls harder. On the same entity as the Wheel.
 - `struct Motor` — An engine behind an automatic gearbox, turning every driven Wheel of the vehicle. On the VehicleBody's entity or any child.
 - `struct Wing` — A flat piece that makes lift and drag from the air meeting it: a wing, a tailplane, a fin, a spoiler on a car. On a child of a VehicleBody, placed where its lift acts. Its upper side is the entity's +y and its leading edge is toward -z: tilt the entity to set it at an angle, stand it on its side (turn it about z) to make a fin. Children with a Hinge are its moving parts.
@@ -1146,7 +1013,7 @@ Like the rest of the kit these take a World, and are driven in tests without a s
 - `struct FlightControls` — A pilot's hands and feet, reading the player's keys: S and W (moveZ) pull and push the stick, A and D roll, Q and E are the rudder, Shift and Control the throttle, F the flaps, B the brakes. On the VehicleBody's entity. Writes the values "airspeed" (km/h), "altitude", "climb", "throttle", "flaps", "stall".
 - `float engineTorque(const std::string& engine, float rpm);` — The torque an engine of a kind gives at a speed, with the pedal down. For dials and tests.
 - `Entity vehicleOf(const Scene& scene, Entity part);` — The VehicleBody an entity is part of: its own, or the nearest above it.
-- `Entity makeCar(World& world, Vec3 position, const std::string& engine = "i4", const std::string& drive = "rear");` — Builds a car out of parts, without models: a body with a Motor and DriveControls, and four wheels called "Wheel FL", "Wheel FR", "Wheel RL", "Wheel RR", each with a Suspension and a DeformableTire. `drive` is "front", "rear" or "all".
+- `Entity makeCar(World& world, Vec3 position, const std::string& engine = "i4", const std::string& drive = "rear");` — Builds a car out of parts, without models: a body with a Motor and DriveControls, and four wheels called "Wheel FL", "Wheel FR", "Wheel RL", "Wheel RR", each with a its own spring and a DeformableTire. `drive` is "front", "rear" or "all".
 - `Entity makeAirplane(World& world, Vec3 position);` — Builds a light aeroplane out of parts, without models: wings with ailerons and flaps, a tailplane with an elevator, a fin with a rudder, three wheels, a propeller, bumpers.
 
 ### Body6
@@ -1171,7 +1038,7 @@ Like the rest of the kit these take a World, and are driven in tests without a s
 - `Vec3 size{1.8f, 1.3f, 4.3f};` — width, height, length: for how hard it is to turn, and for what it hits
 - `Vec3 inertia{0, 0, 0};` — per kilogram about x, y, z; zero works it out from the size
 - `float dragArea = 0.68f;` — drag coefficient times frontal area, square meters
-- `bool hitsWithItsBox = true;` — the corners of a box of its size stop at walls and the ground. Off: only its Bumpers do
+- `bool hitsWithItsBox = true;` — the corners of a box of its size stop at walls and the ground. Off: only its own colliders do
 - `Vec3 startVelocity{0, 0, 0};` — in its own axes: -z is forward. For starting on the move
 - `float stability = 0.0f;` — Stability control, 0 (off) to 1: once the car slides further than `driftAngle` off where it is going, the engine is eased and the spin is caught. Up to that angle it lets you drift; with the handbrake held it lets you drift further.
 - `float driftAngle = 15.0f;` — degrees
@@ -1201,18 +1068,15 @@ Like the rest of the kit these take a World, and are driven in tests without a s
 - `bool isDriven = false;` — a Motor on the vehicle turns it
 - `float brakeTorque = 2000;` — newton meters with the brake fully on
 - `bool antiLock = true;` — eases the brake when the wheel stops turning: a locked wheel slides and cannot steer
+- `float travel = 0.2f;` — meters, from fully out to fully in; the wheel stands in the middle. 0: a rigid leg
+- `float springRate = 36000;` — newtons per meter
+- `float damping = 3600;` — newton seconds per meter
+- `float antiRoll = 9000;` — how strongly it is tied to the wheel on the other side
 - `float driveTorque = 0;` — from the Motor, this step
 - `bool easesWhenSpinning = false;` — traction control, set by the Motor
 - `Vec3 mount{0, 0, 0};` — where it stands, in the body's axes
 - `Vec3 restPosition{0, 0, 0};` — and in its parent's
 - `Entity spinPart;` — its child "Spin", found once
-
-### Suspension
-
-- `float travel = 0.2f;` — meters, from fully out to fully in. The wheel stands in the middle
-- `float springRate = 36000;` — newtons per meter
-- `float damping = 3600;` — newton seconds per meter
-- `float antiRoll = 9000;` — how strongly it is tied to the wheel on the other side
 
 ### DeformableTire
 
@@ -1378,6 +1242,7 @@ Entities that take part in physics must not have a parent: their Transform is re
 - `enum BodyType { Static, is not pushed by anything: platforms, doors Dynamic }`
 - `struct RigidBody`
 - `struct Joint` — Ties a body to another, or to the world: a door on its hinges, a lamp on its chain, a trailer on its hook, the links of a rope. On an entity with a RigidBody.
+- `struct Spring` — A spring and a damper between this body and another (or a place of the world): it pushes and pulls along the line between the two, harder the further it is from its resting length. Where a Joint holds a length, a Spring gives: a suspension of your own, a trailer on its hitch, a weight bouncing on a wire, a door that swings shut.  A very stiff spring (a high `rate` on a light body) shakes itself apart in one step as any explicit spring does. Project Settings > Physics has the fixed step; `maxForce` tames it; a Wheel has its own leg already worked out (Kit/Vehicles).
 - `struct Collider` — A shape for collision detection. Without a RigidBody on the same entity it is a static obstacle. Sizes are in world units and ignore Transform::scale.
 - `struct Contact`
 - `struct RaycastHit`
@@ -1411,6 +1276,17 @@ Entities that take part in physics must not have a parent: their Transform is re
 - `float swingLimit = 0;` — ball: the most it bends from how it started, degrees; 0 as far as it likes (a ragdoll's knees, a chain)
 - `Vec3 otherAnchor{0, 0, 0};` — on the other body, in its axes; or the point of the world
 - `Quat restRelative{};` — how the two were turned to each other
+
+### Spring
+
+- `std::string connectedTo;` — the name of the other entity; empty ties it to the place of the world it starts at
+- `Vec3 anchor{0, 0, 0};` — where on this body, in its own axes
+- `float length = 0;` — its resting length, meters; 0 keeps what there is when the game starts
+- `float rate = 4000;` — newtons per meter it is stretched or squeezed
+- `float damping = 200;` — newton seconds per meter: how much it slows what the spring does
+- `float maxForce = 0;` — above zero: it never pushes or pulls harder than this, newtons
+- `bool onlyPulls = false;` — it pulls when stretched and does nothing when squeezed: a bungee, a chain with give
+- `Vec3 otherAnchor{0, 0, 0};` — on the other body, in its axes; or the place of the world
 
 ### Collider
 

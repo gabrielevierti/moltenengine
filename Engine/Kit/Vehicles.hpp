@@ -1,6 +1,6 @@
 // Vehicles.hpp
 // The parts machines are made of, each a component of its own: a body that moves and
-// turns, wheels, suspensions, tires that flatten, an engine behind a gearbox, wings,
+// turns, wheels on their own springs, tires that flatten, an engine behind a gearbox, wings,
 // hinges for the surfaces that move, a propeller. A car is a body with four wheels and a
 // motor; an aeroplane is a body with wings, a tail, three wheels and a propeller; a
 // trike, a hovercraft with fins, a glider or a truck with six wheels are other ways of
@@ -61,13 +61,13 @@ struct Controls {
 };
 
 /// The thing that has mass. Everything below it in the hierarchy that is a part
-/// (Wheel, Wing, Motor, Propeller, Bumper...) pushes on it.
+/// (Wheel, Wing, Motor, Propeller...) pushes on it.
 struct VehicleBody {
     float mass = 1350;                  // kilograms
     Vec3 size{1.8f, 1.3f, 4.3f};        // width, height, length: for how hard it is to turn, and for what it hits
     Vec3 inertia{0, 0, 0};              // per kilogram about x, y, z; zero works it out from the size
     float dragArea = 0.68f;             // drag coefficient times frontal area, square meters
-    bool hitsWithItsBox = true;         // the corners of a box of its size stop at walls and the ground. Off: only its Bumpers do
+    bool hitsWithItsBox = true;         // the corners of a box of its size stop at walls and the ground. Off: only its own colliders do
     Vec3 startVelocity{0, 0, 0};        // in its own axes: -z is forward. For starting on the move
     /// Stability control, 0 (off) to 1: once the car slides further than `driftAngle` off where
     /// it is going, the engine is eased and the spin is caught. Up to that angle it lets you
@@ -103,14 +103,6 @@ struct VehicleBody {
     Quat writtenRotation{};
 };
 
-/// A point of a vehicle that must not go through things: a nose, a wingtip, a roll bar.
-/// On a child entity of a VehicleBody.
-struct Bumper {
-    float friction = 0.6f;
-    Vec3 mount{0, 0, 0};
-    bool hasMount = false;
-};
-
 /// One wheel as the simulation sees it. Read it for sounds, skid marks, dials.
 struct WheelState {
     float compression = 0;              // of the spring, meters
@@ -123,10 +115,14 @@ struct WheelState {
     bool isOnGround = false;
 };
 
-/// A wheel. Put it on a child of a VehicleBody, where the wheel is when the vehicle
-/// stands. The entity is moved with the suspension and steered; a child called "Spin"
-/// is turned as the wheel turns: put the wheel's model there, with its axle along x.
-/// Alone it is a rigid wheel on a rigid leg; add Suspension and DeformableTire to it.
+/// A wheel on its leg: the spring, the damper and the rubber together, as Unity's WheelCollider
+/// is one component and not three. Put it on a child of a VehicleBody, where the wheel is when
+/// the vehicle stands. The entity is moved with the spring and steered; a child called "Spin" is
+/// turned as the wheel turns: put the wheel's model there, with its axle along x.
+///
+/// `travel` of 0 is a wheel on a rigid leg. Add DeformableTire for a tire that flattens.
+/// (Until 1.3 the spring was a Suspension component of its own; a scene from before is read with
+/// its numbers brought onto the wheel, see Scene/SceneFile.)
 struct Wheel {
     float radius = 0.33f;
     float grip = 1.05f;                 // friction of the rubber on a dry road
@@ -136,6 +132,12 @@ struct Wheel {
     float brakeTorque = 2000;           // newton meters with the brake fully on
     float handbrakeTorque = 0;
     bool antiLock = true;               // eases the brake when the wheel stops turning: a locked wheel slides and cannot steer
+
+    // ---- its leg: the spring and the damper between the wheel and the body
+    float travel = 0.2f;                // meters, from fully out to fully in; the wheel stands in the middle. 0: a rigid leg
+    float springRate = 36000;           // newtons per meter
+    float damping = 3600;               // newton seconds per meter
+    float antiRoll = 9000;              // how strongly it is tied to the wheel on the other side
 
     void update(World& world, Entity self, float dt);
 
@@ -147,14 +149,6 @@ struct Wheel {
     Quat restRotation{};
     bool hasMount = false;
     Entity spinPart;                    // its child "Spin", found once
-};
-
-/// A spring and a damper between a Wheel and the body. On the same entity as the Wheel.
-struct Suspension {
-    float travel = 0.2f;                // meters, from fully out to fully in. The wheel stands in the middle
-    float springRate = 36000;           // newtons per meter
-    float damping = 3600;               // newton seconds per meter
-    float antiRoll = 9000;              // how strongly it is tied to the wheel on the other side
 };
 
 /// Air in the tire of a Wheel: it flattens under load, more when soft; a soft tire grips
@@ -283,7 +277,7 @@ Entity vehicleOf(const Scene& scene, Entity part);
 
 /// Builds a car out of parts, without models: a body with a Motor and DriveControls, and
 /// four wheels called "Wheel FL", "Wheel FR", "Wheel RL", "Wheel RR", each with a
-/// Suspension and a DeformableTire. `drive` is "front", "rear" or "all".
+/// its own spring and a DeformableTire. `drive` is "front", "rear" or "all".
 Entity makeCar(World& world, Vec3 position, const std::string& engine = "i4", const std::string& drive = "rear");
 /// Builds a light aeroplane out of parts, without models: wings with ailerons and flaps,
 /// a tailplane with an elevator, a fin with a rudder, three wheels, a propeller, bumpers.

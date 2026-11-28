@@ -30,6 +30,14 @@
 
 namespace molten {
 
+/// What the screen keeps for itself, in points: the width taken on the left, the height at the
+/// top, the width on the right, the height at the bottom. On a phone that is the notch or the
+/// island, the rounded corners and the bar the home gesture uses; in a window on a Mac it is
+/// nothing. The engine sets it every frame from the window (Engine::update); the interface is
+/// laid out inside what is left by itself (placeOnScreen in Kit/Kit.hpp), and a game may read it
+/// to place something of its own by hand.
+Vec4& screenKeepsBack();
+
 class Canvas;
 class Engine;
 class Mesh;

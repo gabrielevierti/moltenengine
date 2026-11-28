@@ -1,4 +1,6 @@
 #include "Rendering/Particles.hpp"
+
+#include "Core/Jobs.hpp"
 #include "Core/TextFile.hpp"
 #include "Physics/Physics.hpp"
 
@@ -501,12 +503,33 @@ void stepEmitter(ParticleEmitter& emitter, const Mat4& world, float dt, const st
 
 }  // namespace
 
+namespace {
+/// The emitters to step this frame, kept between frames so that the list is asked for once.
+/// (A free function because the struct it holds is declared inside updateParticles.)
+template <class T> std::vector<T>& scratchOf() {
+    static std::vector<T> kept;
+    return kept;
+}
+}  // namespace
+
 void updateParticles(Scene& scene, float dt, Vec3 wind, float gustiness, double time) {
     // What particles bounce off: read once, only if some emitter asks.
     std::vector<Obstacle> obstacles;
     bool wantsObstacles = false;
     scene.each<ParticleEmitter>([&](Entity, ParticleEmitter& emitter) { wantsObstacles |= emitter.collides && !emitter.onGPU; });
     if (wantsObstacles) obstacles = obstaclesOf(scene);
+    // Which emitters are to be stepped, gathered first: each one then reads only the obstacles
+    // (which nobody changes here) and writes only its own particles, so a scene full of them is
+    // shared among the cores (Core/Jobs). A handful is stepped where it stands: the sharing is
+    // only worth it once there is work to share.
+    struct Stepping {
+        Entity entity;
+        ParticleEmitter* emitter;
+        const Mat4* world;
+        Vec3 origin;
+    };
+    std::vector<Stepping>& stepping = scratchOf<Stepping>();
+    stepping.clear();
     scene.each<ParticleEmitter, Transform>([&](Entity entity, ParticleEmitter& emitter, Transform& transform) {
         if (!transform.isActiveInHierarchy) return;
         // On the GPU it is the renderer that steps it, in its own kernels (Rendering/ParticlesGPU.hpp).
@@ -520,6 +543,14 @@ void updateParticles(Scene& scene, float dt, Vec3 wind, float gustiness, double 
             emitter.hasLastOrigin = false;
             return;
         }
+        stepping.push_back(Stepping{entity, &emitter, &transform.world, transform.worldPosition()});
+    });
+
+    jobs::forEach(stepping.size(), 8, [&](size_t from, size_t to) {
+      for (size_t i = from; i < to; i++) {
+        const Entity entity = stepping[i].entity;
+        ParticleEmitter& emitter = *stepping[i].emitter;
+        const Mat4& world = *stepping[i].world;
         float step = dt * std::max(emitter.simulationSpeed, 0.0f);
         if (!emitter.isSeeded) {
             emitter.random = Random(uint64_t(entity.index) * 7919u + 17u);     // a different pattern per emitter
@@ -531,13 +562,14 @@ void updateParticles(Scene& scene, float dt, Vec3 wind, float gustiness, double 
             if (emitter.prewarm) {
                 // As if it had been running for as long as its particles live: already full.
                 emitter.hasLastOrigin = true;
-                emitter.lastOrigin = transform.worldPosition();
+                emitter.lastOrigin = stepping[i].origin;
                 float span = std::max(emitter.lifetimeMax, 0.1f) + emitter.startDelay;
                 int steps = std::min(int(span * 30.0f) + 1, 600);
-                for (int i = 0; i < steps; i++) stepEmitter(emitter, transform.world, span / float(steps), obstacles, wind, gustiness, time);
+                for (int s = 0; s < steps; s++) stepEmitter(emitter, world, span / float(steps), obstacles, wind, gustiness, time);
             }
         }
-        stepEmitter(emitter, transform.world, step, obstacles, wind, gustiness, time);
+        stepEmitter(emitter, world, step, obstacles, wind, gustiness, time);
+      }
     });
 }
 

@@ -12,6 +12,8 @@
 #pragma once
 
 #include "Core/World.hpp"
+
+#include <algorithm>
 #include "Rendering/Canvas.hpp"
 
 #include <string>
@@ -215,7 +217,16 @@ struct HudText {
 // In the editor they are made from Entity > UI and dragged into place in the Game view.
 
 /// Where a piece of interface is on a screen of a size: its middle.
-inline Vec2 placeOnScreen(Vec2 screen, Vec2 anchor, Vec2 offset) { return Vec2{screen.x * anchor.x + offset.x, screen.y * anchor.y + offset.y}; }
+/// Where a piece of interface anchored like this belongs, in points. The anchor runs from 0 to 1
+/// over what is left of the screen once what it keeps for itself is taken off, so that a button
+/// in a corner is in the corner the player can see and reach, and not under the notch or behind
+/// the home bar. The offset is then in points from there, as it always was.
+inline Vec2 placeOnScreen(Vec2 screen, Vec2 anchor, Vec2 offset) {
+    const Vec4 keeps = screenKeepsBack();
+    const Vec2 low{keeps.x, keeps.y};
+    const Vec2 high{std::max(screen.x - keeps.z, keeps.x), std::max(screen.y - keeps.w, keeps.y)};
+    return Vec2{low.x + (high.x - low.x) * anchor.x + offset.x, low.y + (high.y - low.y) * anchor.y + offset.y};
+}
 
 /// A rectangle of color: a background for other pieces, a frame, a divider.
 struct UIPanel {

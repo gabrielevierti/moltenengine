@@ -56,6 +56,7 @@ std::string GameSettings::toText() const {
     std::snprintf(line, sizeof(line), "gravity %g %g %g\n", double(gravity.x), double(gravity.y), double(gravity.z));
     out += line;
     out += "stepsPerSecond " + std::to_string(stepsPerSecond) + "\n";
+    out += "orientation " + orientation + "\n";
     for (const std::string& tag : tags) {
         if (!tag.empty()) out += "tag " + tag + "\n";
     }
@@ -86,6 +87,9 @@ GameSettings GameSettings::parse(const std::string& text) {
             if (std::sscanf(rest.c_str(), "%f %f %f", &x, &y, &z) == 3) settings.gravity = Vec3{x, y, z};
         } else if (word == "stepsPerSecond") {
             settings.stepsPerSecond = std::clamp(std::atoi(rest.c_str()), 20, 240);
+        } else if (word == "orientation") {
+            // A word it does not know keeps what a new project has, as everything here does.
+            if (rest == "landscape" || rest == "portrait" || rest == "both") settings.orientation = rest;
         } else if (word == "tag") {
             // The file's tags are the project's: the ones a new project has are only where it starts.
             if (!saysTags) settings.tags.clear();
@@ -107,7 +111,7 @@ GameSettings GameSettings::parse(const std::string& text) {
 
 bool GameSettings::operator==(const GameSettings& other) const {
     return tags == other.tags && layers == other.layers && meets == other.meets && gravity.x == other.gravity.x && gravity.y == other.gravity.y &&
-           gravity.z == other.gravity.z && stepsPerSecond == other.stepsPerSecond;
+           gravity.z == other.gravity.z && stepsPerSecond == other.stepsPerSecond && orientation == other.orientation;
 }
 
 }  // namespace molten

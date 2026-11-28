@@ -29,6 +29,7 @@ struct Shared {
     // Set by the view.
     CAMetalLayer* layer = nil;
     molten::Vec2 sizeInPoints{0, 0};
+    molten::Vec4 safeInsets{0, 0, 0, 0};    // left, top, right, bottom, in points: the notch, the corners, the home bar
     float scale = 1;
     std::vector<molten::Input::Touch> touches;      // every finger on the screen, and those that just lifted
     uint64_t primaryTouch = 0;                      // the finger that plays the mouse; 0 for none
@@ -117,6 +118,15 @@ Shared& shared() {
     if (size.width > 0 && size.height > 0) layer.drawableSize = CGSizeMake(size.width * scale, size.height * scale);
     shared().sizeInPoints = molten::Vec2{float(size.width), float(size.height)};
     shared().scale = float(scale);
+    UIEdgeInsets safe = self.safeAreaInsets;
+    shared().safeInsets = molten::Vec4{float(safe.left), float(safe.top), float(safe.right), float(safe.bottom)};
+}
+
+/// The notch, the island, the rounded corners and the home bar: what they take changes when the
+/// device is turned, and when the game is put beside another on an iPad.
+- (void)safeAreaInsetsDidChange {
+    [super safeAreaInsetsDidChange];
+    [self updateDrawableSize];
 }
 
 - (void)layoutSubviews {
@@ -407,6 +417,10 @@ CA::MetalDrawable* Window::nextDrawable() {
 
 Vec2 Window::sizeInPoints() const {
     return shared().sizeInPoints;
+}
+
+Vec4 Window::safeInsets() const {
+    return shared().safeInsets;
 }
 
 float Window::contentScale() const {

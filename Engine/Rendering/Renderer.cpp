@@ -227,6 +227,13 @@ Renderer::View Renderer::findView(Scene& scene, float aspect) const {
 
 void Renderer::collectItems(Scene& scene, const View& view, std::vector<DrawItem>& items) const {
     chooseLevelsOfDetail(scene, view.position);
+    // Where a thing was a frame ago is looked up in a table by entity: one lookup an object a
+    // view. Nothing reads it unless the motion blur, the rain or the snow are there, and an
+    // instance of all zeros already means "still" -- so when they are not, it is not looked up.
+    const bool wantsMotion = wantsPreviousPlaces();
+    // All zero is what an instance says for "it did not move" (InstanceData::previousModel): the
+    // four columns are written out, since what a default-made matrix holds is not said anywhere.
+    const Mat4 still{Vec4{0, 0, 0, 0}, Vec4{0, 0, 0, 0}, Vec4{0, 0, 0, 0}, Vec4{0, 0, 0, 0}};
     scene.each<MeshRenderer, Transform>([&](Entity entity, MeshRenderer& renderer, Transform& transform) {
         if (!transform.isActiveInHierarchy) return;
         if (!renderer.isVisible || !renderer.mesh || renderer.isBeyondItsDetail) return;
@@ -246,7 +253,7 @@ void Renderer::collectItems(Scene& scene, const View& view, std::vector<DrawItem
                 item.tint = renderer.tint;
                 item.bounds = local.transformed(item.world);
                 item.castsShadows = renderer.castsShadows;
-                item.previousWorld = previousPlace((uint64_t(entity.index) << 32 | entity.generation) ^ (uint64_t(&place - copies->places.data() + 1) << 44), item.world);
+                item.previousWorld = wantsMotion ? previousPlace((uint64_t(entity.index) << 32 | entity.generation) ^ (uint64_t(&place - copies->places.data() + 1) << 44), item.world) : still;
                 items.push_back(item);
             }
             return;
@@ -259,7 +266,7 @@ void Renderer::collectItems(Scene& scene, const View& view, std::vector<DrawItem
         item.bounds = renderer.mesh->bounds().transformed(transform.world);
         item.distanceSquared = simd::length_squared(item.bounds.center() - view.position);
         item.castsShadows = renderer.castsShadows;
-        item.previousWorld = previousPlace(uint64_t(entity.index) << 32 | entity.generation, item.world);
+        item.previousWorld = wantsMotion ? previousPlace(uint64_t(entity.index) << 32 | entity.generation, item.world) : still;
         items.push_back(item);
     });
     // The scene's sea: the sheet round the eye at its level, a square far larger than anything
@@ -394,7 +401,7 @@ int Renderer::collectLights(Scene& scene, gpu::LightData* lights, gpu::FrameUnif
     return count;
 }
 
-std::vector<Renderer::Batch> Renderer::makeBatches(std::vector<const DrawItem*>& items, bool sortByState) {
+void Renderer::makeBatches(std::vector<const DrawItem*>& items, bool sortByState, std::vector<Batch>& into) {
     if (sortByState) {
         // Objects that share a material and a mesh end up next to each other.
         std::sort(items.begin(), items.end(), [](const DrawItem* a, const DrawItem* b) {
@@ -402,8 +409,8 @@ std::vector<Renderer::Batch> Renderer::makeBatches(std::vector<const DrawItem*>&
             return std::less<const Mesh*>()(a->mesh, b->mesh);
         });
     }
-    std::vector<Batch> batches;
-    std::vector<gpu::InstanceData> instances;
+    into.clear();
+    std::vector<gpu::InstanceData>& instances = batchInstances_;
     size_t first = 0;
     while (first < items.size()) {
         // Every run of the same mesh and material becomes one instanced draw.
@@ -418,10 +425,9 @@ std::vector<Renderer::Batch> Renderer::makeBatches(std::vector<const DrawItem*>&
         batch.material = items[first]->material;
         batch.instances = allocator().copyArray(instances.data(), instances.size());
         batch.count = uint32_t(instances.size());
-        batches.push_back(batch);
+        into.push_back(batch);
         first = next;
     }
-    return batches;
 }
 
 Mat4 Renderer::previousPlace(uint64_t key, const Mat4& now) const {
@@ -981,9 +987,10 @@ void Renderer::renderView(MTL::CommandBuffer* commandBuffer, Scene& scene, const
     Profiler& timing = profilerOrIdle();
     Profiler::Scope timedView(timing, withOverlay ? "The picture" : "A view of the editor");
     View view = findView(scene, float(width) / float(height));
-    std::vector<DrawItem> items;
+    std::vector<DrawItem>& items = items_;
     {
         Profiler::Scope timed(timing, "Collect and cull");
+        items.clear();                      // its memory is kept from the frame before
         collectItems(scene, view, items);
     }
 
@@ -1026,7 +1033,7 @@ void Renderer::renderView(MTL::CommandBuffer* commandBuffer, Scene& scene, const
     bool wantsTracedShadows = settings.shadowsEnabled && sunCastsShadows && settings.rayTracedShadows && canTraceRays();
 
     Cascades cascades;
-    std::vector<ShadowCaster> casters;
+    std::vector<ShadowCaster>& casters = casters_;
     // With the sun's shadow traced, shadow maps are still drawn for the light shafts, which walk
     // through the air in many steps and look up each: a ray for each would cost far too much.
     // Two slices, near the camera: the shafts are seen nearby, and blurred by their own steps.
@@ -1038,7 +1045,7 @@ void Renderer::renderView(MTL::CommandBuffer* commandBuffer, Scene& scene, const
     }
     if (settings.shadowsEnabled && sunCastsShadows && (!wantsTracedShadows || shaftsWantMaps)) {
         cascades = computeCascades(view.world, view.fovY, view.aspect, view.nearPlane, frame.sunDirection, cascadeSettings);
-        casters = findShadowCasters(items, cascades);
+        findShadowCasters(items, cascades, casters);
         // Nothing whose shadow reaches the view: no maps to draw, and none for the scene to read.
         if (casters.empty()) cascades.count = 0;
         frame.cascadeCount = uint32_t(cascades.count);
@@ -1122,7 +1129,10 @@ void Renderer::renderView(MTL::CommandBuffer* commandBuffer, Scene& scene, const
 
     // ---- what the camera can see, in the order it will be drawn
     Frustum frustum(view.viewProjection);
-    std::vector<const DrawItem*> opaqueItems, transparentItems;
+    std::vector<const DrawItem*>& opaqueItems = opaqueItems_;
+    std::vector<const DrawItem*>& transparentItems = transparentItems_;
+    opaqueItems.clear();
+    transparentItems.clear();
     for (const DrawItem& item : items) {
         if (!frustum.intersects(item.bounds)) {
             stats.culledObjects++;
@@ -1134,8 +1144,10 @@ void Renderer::renderView(MTL::CommandBuffer* commandBuffer, Scene& scene, const
     // Transparent surfaces must be blended from the farthest to the nearest.
     std::sort(transparentItems.begin(), transparentItems.end(),
               [](const DrawItem* a, const DrawItem* b) { return a->distanceSquared > b->distanceSquared; });
-    std::vector<Batch> opaque = makeBatches(opaqueItems, true);
-    std::vector<Batch> transparent = makeBatches(transparentItems, false);
+    makeBatches(opaqueItems, true, opaqueBatches_);
+    makeBatches(transparentItems, false, transparentBatches_);
+    const std::vector<Batch>& opaque = opaqueBatches_;
+    const std::vector<Batch>& transparent = transparentBatches_;
 
     // ---- the passes
 

@@ -1,12 +1,13 @@
 #include "Physics/Physics.hpp"
 
+#include "Core/Jobs.hpp"
+
 #include <bit>
 
 #include "Game/Component.hpp"
 #include "Scene/Components.hpp"
 
 #include <algorithm>
-#include <thread>
 #include <numeric>
 #include <unordered_set>
 
@@ -20,7 +21,7 @@ const float kBounceThreshold = 1.0f;        // approach speeds below this do not
 const float kSleepSpeed = 0.15f;            // meters a second (a stack's resting jitter is below it)
 const float kSleepSpin = 0.25f;             // radians a second
 const float kSleepAfter = 0.6f;             // seconds
-const size_t kPairsPerThread = 192;         // fewer pairs than this for each thread: not worth starting one
+const size_t kPairsPerCore = 192;           // fewer pairs than this for a core of its own: not worth sharing
 const float kWalkableNormalY = 0.65f;       // surfaces flatter than about 50 degrees count as ground
 
 /// One over how hard a body of this shape is to turn about each of its own axes.
@@ -100,29 +101,18 @@ bool Physics::isAwake(const Proxy& proxy) {
     return proxy.body && proxy.body->type != BodyType::Static && !proxy.body->isSleeping;
 }
 
-/// The exact test of every pair the broad phase kept. Each pair reads only its two shapes, so
-/// with many pairs they are shared among threads (each its own stretch of the list); with a few,
-/// starting threads would cost more than it saves.
+/// The exact test of every pair the broad phase kept.
 void Physics::narrowPhase() {
-    auto test = [this](size_t from, size_t to) {
+    // Each pair reads only its two shapes and writes only its own entry, so the pairs are shared
+    // among the cores by the pool (Core/Jobs), which is made once -- this runs on every step, and
+    // more than once a frame, so making threads here would cost more than the work it shares.
+    jobs::forEach(candidates_.size(), kPairsPerCore, [this](size_t from, size_t to) {
         for (size_t k = from; k < to; k++) {
             Candidate& candidate = candidates_[k];
             candidate.info = ContactInfo{};
             candidate.touches = collide(proxies_[order_[candidate.first]].shape, proxies_[order_[candidate.second]].shape, candidate.info);
         }
-    };
-    const size_t count = candidates_.size();
-    const unsigned cores = std::max(1u, std::thread::hardware_concurrency());
-    const size_t threads = std::min<size_t>(std::min(cores, 8u), count / kPairsPerThread);
-    if (threads <= 1) {
-        test(0, count);
-        return;
-    }
-    std::vector<std::thread> helpers;
-    const size_t share = (count + threads - 1) / threads;
-    for (size_t t = 1; t < threads; t++) helpers.emplace_back(test, t * share, std::min(count, (t + 1) * share));
-    test(0, std::min(count, share));
-    for (std::thread& helper : helpers) helper.join();
+    });
 }
 
 uint64_t Physics::pairKey(Entity a, Entity b) {
@@ -356,6 +346,7 @@ void Physics::step(Scene& scene, float dt) {
             }
         }
         solveJoints(scene, dt);
+        solveSprings(scene, dt);
     }
 
     // 6. Remove what is left of the overlap by moving the bodies apart, and note who
@@ -389,7 +380,7 @@ void Physics::step(Scene& scene, float dt) {
             return;
         }
         // A body on a joint stays awake: what it hangs from or holds would not wake it.
-        if (!body.canSleep || scene.has<Joint>(entity)) {
+        if (!body.canSleep || scene.has<Joint>(entity) || scene.has<Spring>(entity)) {
             body.stillFor = 0;
             return;
         }
@@ -716,11 +707,68 @@ void Physics::solveJoints(Scene& scene, float dt) {
     });
 }
 
+/// Every Spring: a force along the line between its two ends, from how far it is from its
+/// resting length and how fast that is changing. Unlike a joint it does not hold anything --
+/// it pushes, and the next step sees where that got it.
+void Physics::solveSprings(Scene& scene, float dt) {
+    if (dt <= 0) return;
+    scene.each<Spring, Transform>([&](Entity entity, Spring& spring, Transform& transform) {
+        if (!transform.isActiveInHierarchy) return;
+        End a = endOf(scene, entity);
+        if (!a.body) return;
+        if (!spring.isSet) {
+            spring.other = Entity{};
+            if (!spring.connectedTo.empty()) {
+                scene.each<Name, Transform>([&](Entity candidate, Name& name, Transform&) {
+                    if (!spring.other.isValid() && candidate != entity && name.value == spring.connectedTo) spring.other = candidate;
+                });
+            }
+            End b = spring.other.isValid() ? endOf(scene, spring.other) : End{};
+            Vec3 point = a.position + rotate(a.rotation, spring.anchor);
+            // To the middle of the other body, as a rope is; to the place of the world with none.
+            spring.otherAnchor = spring.other.isValid() ? Vec3{0, 0, 0} : rotate(simd::conjugate(b.rotation), point - b.position);
+            if (spring.length <= 0) spring.length = simd::length(b.position + rotate(b.rotation, spring.otherAnchor) - point);
+            spring.isSet = true;
+        }
+        End b = spring.other.isValid() ? endOf(scene, spring.other) : End{};
+        Vec3 armA = rotate(a.rotation, spring.anchor), armB = rotate(b.rotation, spring.otherAnchor);
+        Vec3 apart = b.position + armB - (a.position + armA);
+        float distance = simd::length(apart);
+        if (distance < 1e-5f) return;                       // the two ends are in the same place: no line to push along
+        const Vec3 direction = apart / distance;
+        const float stretch = distance - spring.length;     // above zero: stretched
+        if (spring.onlyPulls && stretch < 0) return;
+        // How fast the ends are moving apart, along that line.
+        const float speed = simd::dot(b.velocityAt(armB) - a.velocityAt(armA), direction);
+        float force = -spring.rate * stretch - spring.damping * speed;
+        if (spring.maxForce > 0) force = std::clamp(force, -spring.maxForce, spring.maxForce);
+        // The damper may never do more than stop them moving apart: beyond that it would add
+        // speed of its own, and a stiff spring would shake itself to pieces in a step.
+        const float k = a.inverseMass + b.inverseMass +
+                        simd::dot(direction, simd::cross(a.turnFrom(simd::cross(armA, direction)), armA)) +
+                        simd::dot(direction, simd::cross(b.turnFrom(simd::cross(armB, direction)), armB));
+        if (k > 1e-9f) {
+            const float stops = std::abs(speed) / (k * dt);
+            force = std::clamp(force, -stops - std::abs(spring.rate * stretch), stops + std::abs(spring.rate * stretch));
+        }
+        const Vec3 impulse = direction * (force * dt);
+        b.push(impulse, armB);
+        a.push(impulse * -1.0f, armA);
+    });
+}
+
 MOLTEN_COMPONENT(Joint, MOLTEN_FIELD(connectedTo).picks("entity").help("The name of the other entity. Empty ties it to where it is in the world"),
                  MOLTEN_FIELD(kind).choices({"ball", "hinge", "fixed", "distance"}), MOLTEN_FIELD(anchor).help("Where on this body, in its own axes"),
                  MOLTEN_FIELD(axis).help("Hinge: the axis it turns about"), MOLTEN_FIELD(length).help("Distance: 0 keeps the length there is at the start"),
                  MOLTEN_FIELD(isRope).help("Distance: only pulls, as a rope. Off: a rod, which also pushes"),
                  MOLTEN_FIELD(breakForce).help("Above zero: gives way when pulled harder than this, in newtons"),
                  MOLTEN_FIELD(swingLimit).range(0, 180).help("Ball: the most it bends from how it started, in degrees. 0: as far as it likes"))
+MOLTEN_COMPONENT(Spring, MOLTEN_FIELD(connectedTo).picks("entity").help("The name of the other entity. Empty ties it to the place of the world it starts at"),
+                 MOLTEN_FIELD(anchor).help("Where on this body, in its own axes"),
+                 MOLTEN_FIELD(length).help("Its resting length, in meters. 0 keeps the length there is at the start"),
+                 MOLTEN_FIELD(rate).help("Newtons for every meter it is stretched or squeezed: stiffer is higher"),
+                 MOLTEN_FIELD(damping).help("Newton seconds per meter: how much it slows the spring. Too little and it bounces for ever"),
+                 MOLTEN_FIELD(maxForce).help("Above zero: it never pushes or pulls harder than this, in newtons"),
+                 MOLTEN_FIELD(onlyPulls).help("Pulls when stretched and does nothing when squeezed: a bungee"))
 
 }  // namespace molten

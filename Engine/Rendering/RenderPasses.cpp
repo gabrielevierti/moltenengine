@@ -4,6 +4,8 @@
 #include "Rendering/Particles.hpp"
 #include "Rendering/Renderer.hpp"
 
+#include "Core/Jobs.hpp"
+
 #include <algorithm>
 #include <cmath>
 
@@ -160,19 +162,38 @@ void Renderer::drawBatches(MTL::RenderCommandEncoder* encoder, const std::vector
 
 // ---------------------------------------------------------------- 1. shadow maps
 
-std::vector<Renderer::ShadowCaster> Renderer::findShadowCasters(const std::vector<DrawItem>& items, const Cascades& cascades) {
-    std::vector<ShadowCaster> casters;
-    for (const DrawItem& item : items) {
-        // Glass and other blended materials let the light through.
-        if (!item.castsShadows || item.material->isSeenThrough()) continue;
-        uint32_t reached = 0;
-        for (int cascade = 0; cascade < cascades.count; cascade++) {
-            if (cascades.reaches(cascade, item.bounds)) reached |= 1u << cascade;
+void Renderer::findShadowCasters(const std::vector<DrawItem>& items, const Cascades& cascades, std::vector<ShadowCaster>& into) {
+    into.clear();
+    // Every item is tested against every cascade's outline (eight corners against a handful of
+    // half-planes each): with a thousand things and four cascades that is work worth sharing, and
+    // each test reads only its own item. Each piece fills a list of its own, which keeps the
+    // order the items were in -- the batching that follows must come out the same every frame.
+    const size_t count = items.size();
+    // The pieces are cut here and not left to the pool, so that piece 3 is always the same
+    // stretch of the items: put together in that order below, the casters come out in the order
+    // the items are in, the same every frame.
+    const size_t pieces = count < 512 ? 1 : std::min(size_t(std::max(jobs::width(), 1)), (count + 255) / 256);
+    const size_t share = (count + pieces - 1) / pieces;
+    castersPerPiece_.resize(pieces);
+    jobs::forEach(pieces, 1, [&](size_t fromPiece, size_t toPiece) {
+        for (size_t piece = fromPiece; piece < toPiece; piece++) {
+            std::vector<ShadowCaster>& mine = castersPerPiece_[piece];
+            mine.clear();
+            const size_t to = std::min(count, piece * share + share);
+            for (size_t i = piece * share; i < to; i++) {
+                const DrawItem& item = items[i];
+                // Glass and other blended materials let the light through.
+                if (!item.castsShadows || item.material->isSeenThrough()) continue;
+                uint32_t reached = 0;
+                for (int cascade = 0; cascade < cascades.count; cascade++) {
+                    if (cascades.reaches(cascade, item.bounds)) reached |= 1u << cascade;
+                }
+                if (reached) mine.push_back(ShadowCaster{&item, reached});
+            }
         }
-        if (reached) casters.push_back(ShadowCaster{&item, reached});
-    }
-    stats.shadowCasters += int(casters.size());
-    return casters;
+    });
+    for (const std::vector<ShadowCaster>& piece : castersPerPiece_) into.insert(into.end(), piece.begin(), piece.end());
+    stats.shadowCasters += int(into.size());
 }
 
 void Renderer::renderShadows(MTL::CommandBuffer* commandBuffer, std::vector<ShadowCaster>& casters, const Cascades& cascades,
@@ -280,7 +301,8 @@ void Renderer::renderLightShadows(MTL::CommandBuffer* commandBuffer, const std::
             if (frustum.intersects(item.bounds)) inView.push_back(&item);
         }
         if (inView.empty()) continue;
-        std::vector<Batch> batches = makeBatches(inView, true);
+        std::vector<Batch>& batches = scratchBatches_;
+        makeBatches(inView, true, batches);
         gpu::PassUniforms uniforms{};
         uniforms.viewProjection = lightShadowViews_.viewProjection[v];
         uniforms.view = identity();
@@ -303,7 +325,8 @@ void Renderer::renderShadowsEachCascade(MTL::CommandBuffer* commandBuffer, const
         for (const ShadowCaster& caster : casters) {
             if (caster.cascades & (1u << cascade)) inThisOne.push_back(caster.item);
         }
-        std::vector<Batch> batches = makeBatches(inThisOne, true);
+        std::vector<Batch>& batches = scratchBatches_;
+        makeBatches(inThisOne, true, batches);
 
         gpu::PassUniforms uniforms{};
         uniforms.viewProjection = cascades.viewProjection[cascade];
@@ -345,7 +368,8 @@ bool Renderer::renderRainMap(MTL::CommandBuffer* commandBuffer, const std::vecto
         if (item.material->isWater || item.material->isSeenThrough() || !square.intersects(item.bounds)) continue;
         roofs.push_back(&item);
     }
-    std::vector<Batch> batches = makeBatches(roofs, true);
+    std::vector<Batch>& batches = scratchBatches_;
+    makeBatches(roofs, true, batches);
 
     gpu::PassUniforms uniforms{};
     uniforms.viewProjection = viewProjection;

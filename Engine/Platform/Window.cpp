@@ -195,6 +195,10 @@ Vec2 Window::sizeInPoints() const {
     return Vec2{float(width), float(height)};
 }
 
+Vec4 Window::safeInsets() const {
+    return Vec4{0, 0, 0, 0};        // a window on a Mac keeps nothing back: all of it is the game's
+}
+
 float Window::contentScale() const {
     int width = 0, height = 0, pixelWidth = 0, pixelHeight = 0;
     glfwGetWindowSize(window_, &width, &height);
