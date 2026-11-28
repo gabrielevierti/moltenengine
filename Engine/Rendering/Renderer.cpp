@@ -23,6 +23,10 @@ Renderer::Renderer(GraphicsDevice& device, const std::string& shaderDirectory)
     // The clouds' noise: half a second of arithmetic, done while the rest of the engine starts.
     cloudNoiseMaking_ = std::async(std::launch::async, [] { return makeCloudNoise(); });
     gpuTimer_ = std::make_unique<GpuTimer>(device.device());
+    // How a kept frame's passes get their pictures: the only place that can draw is here.
+    frames.copyPicture = [this](MTL::CommandBuffer* commandBuffer, const FrameDebugger::Pass& pass, MTL::Texture* from) {
+        copyPassPicture(commandBuffer, pass, from);
+    };
     setLightProbes(BakedLighting{});
 }
 
@@ -369,12 +373,23 @@ int Renderer::collectLights(Scene& scene, gpu::LightData* lights, gpu::FrameUnif
         frame.skySunDirection = Vec3{0, -1, 0};
         frame.sunColor = Vec3{0, 0, 0};
     }
+    // Then the other directional lights, which reach every pixel too; then those that light the
+    // air, which the air's pass looks through; then the rest. Past the directional ones each
+    // pixel adds up only the lights of its cluster (LightClusters).
+    auto lightsAir = [](const gpu::LightData& light) { return light.volumetric > 0.0f; };
+    std::stable_partition(others.begin(), others.end(), [](const gpu::LightData& light) { return light.type == gpu::MMLightDirectional; });
+    auto pastDirectional = std::find_if(others.begin(), others.end(), [](const gpu::LightData& light) { return light.type != gpu::MMLightDirectional; });
+    std::stable_partition(pastDirectional, others.end(), lightsAir);
+    frame.globalLightCount = uint32_t(count);
+    frame.lightsInAirEnd = uint32_t(count);
     for (const gpu::LightData& light : others) {
         if (count >= gpu::MMMaxLights) {
             logWarning("more than %d lights in the scene; the rest are ignored", int(gpu::MMMaxLights));
             break;
         }
         lights[count++] = light;
+        if (light.type == gpu::MMLightDirectional) frame.globalLightCount = uint32_t(count);
+        if (light.type == gpu::MMLightDirectional || lightsAir(light)) frame.lightsInAirEnd = uint32_t(count);
     }
     return count;
 }
@@ -628,6 +643,16 @@ void Renderer::meshMoved(const std::shared_ptr<Mesh>& mesh) {
     if (mesh && device_.supportsRayTracing() && std::find(movedMeshes_.begin(), movedMeshes_.end(), mesh) == movedMeshes_.end()) movedMeshes_.push_back(mesh);
 }
 
+/// The particles of the emitters that live on the GPU, one step on: in their own kernels, once a
+/// frame, before anything is drawn (Rendering/ParticlesGPU.hpp).
+void Renderer::stepGpuParticles(MTL::CommandBuffer* commandBuffer, Scene& scene) {
+    Profiler::Scope timed(profilerOrIdle(), "Particles on the GPU");
+    gpuParticles_.simulate(commandBuffer, scene, device_, shaders_, allocator(), frameDelta_, windWithWeather(settings),
+                           std::clamp(gustsWithWeather(settings), 0.0f, 1.0f), lastFrameTime_,
+                           quality ? quality->gpuParticleShare : 1.0f);
+    stats.gpuParticles = gpuParticles_.alive();
+}
+
 /// Each skinned mesh's vertices, as its bones have them this frame, written by the GPU into the
 /// mesh's own buffer: one dispatch per mesh, a thread per vertex. The palettes go in this frame's
 /// memory; everything drawn later in the frame reads the posed vertices.
@@ -822,6 +847,11 @@ void Renderer::render(Scene& scene, const Canvas& canvas, const RenderTarget& ta
         for (auto it = motion_.begin(); it != motion_.end();) it = it->second.frame + 2 < frameNumber_ ? motion_.erase(it) : std::next(it);
     }
     stats = RenderStats{};
+    // What each pass of the frame just gone drew is handed over whole, and the counting starts
+    // again (Renderer::passTallies).
+    lastTallies_.swap(tallies_);
+    tallies_.clear();
+    talliedAt_ = RenderStats{};
     adjustDynamicScale();
     hasSceneStructureThisFrame_ = false;
     // What was replaced during the last frame has been drawn with for the last time.
@@ -836,9 +866,22 @@ void Renderer::render(Scene& scene, const Canvas& canvas, const RenderTarget& ta
     }
 
     MTL::CommandBuffer* commandBuffer = device_.queue()->commandBuffer();
+    // A frame kept pass by pass, if one was asked for (Window > Frame Debugger). The times of
+    // the passes come from the GPU's own counters, which are read a frame or two late, so they
+    // are filled in for as long as the kept frame is shown.
+    frames.beginFrame(device_.device());
+    if (frames.hasFrame() && gpuTimer_) {
+        std::vector<std::pair<std::string, float>> times;
+        for (const GpuTimer::Pass& pass : gpuTimer_->passes()) times.emplace_back(pass.name, pass.milliseconds);
+        frames.addTimes(times);
+    }
     // Before anything is drawn: the models with bones posed, and what moved refitted for the rays.
     poseSkinnedMeshes(commandBuffer);
+    frames.notePass(commandBuffer, "Posing models with bones", stats);
     refitMovedMeshes(commandBuffer);
+    frames.notePass(commandBuffer, "Refitting what moved", stats);
+    stepGpuParticles(commandBuffer, scene);
+    frames.notePass(commandBuffer, "Particles on the GPU", stats);
     takeCloudNoise();
     waterLastFrame_ = waterSeen_;
     waterSeen_ = false;
@@ -888,6 +931,8 @@ void Renderer::render(Scene& scene, const Canvas& canvas, const RenderTarget& ta
     }
     debug.clear();
 
+    closeTally();
+    frames.endFrame(commandBuffer, stats);
     if (target.drawable) commandBuffer->presentDrawable(target.drawable);
     if (gpuTimer_) gpuTimer_->endFrame(commandBuffer);        // (read before the slot is given back below)
     dispatch_semaphore_t semaphore = frameSemaphore_;
@@ -943,11 +988,18 @@ void Renderer::renderView(MTL::CommandBuffer* commandBuffer, Scene& scene, const
     }
 
     gpu::FrameUniforms frame{};
-    gpu::LightData lights[gpu::MMMaxLights];
+    lights_.resize(size_t(gpu::MMMaxLights));           // (too many for the stack)
+    gpu::LightData* lights = lights_.data();
     bool sunCastsShadows = false;
     int lightCount = collectLights(scene, lights, frame, sunCastsShadows);
     updateCookies(commandBuffer);
     chooseLightShadows(lights, lightCount, view);
+    {
+        // Which of the point, spot and area lights reach each part of the view.
+        Profiler::Scope timed(timing, "Light clusters");
+        lightClusters_.build(lights, int(frame.globalLightCount), lightCount, view.view, view.projection,
+                             view.nearPlane, view.farPlane, width, height, frame);
+    }
     // The weather (Kit/Weather.hpp): rain and storms cloud the sky over and hide the sun behind
     // it; lightning lights the clouds from inside, and the world with them, for a moment.
     const float clouded = settings.weather.clouded();
@@ -1156,6 +1208,7 @@ void Renderer::renderView(MTL::CommandBuffer* commandBuffer, Scene& scene, const
         makePassUniforms(view.view, view.projection, view.position, width, height, view.nearPlane, view.farPlane, time));
     FrameAllocator::Allocation frameUniforms = allocator().copy(frame);
     FrameAllocator::Allocation lightBuffer = allocator().copyArray(lights, size_t(lightCount));
+    lightClusterBuffer_ = allocator().copyArray(lightClusters_.data().data(), lightClusters_.data().size());
 
     // What each pass costs to prepare and encode on the CPU (the GPU's time is the frame's, below).
     environment_.updateIfNeeded(commandBuffer, frame, hasCloudsWithDepth ? cloudShape_.get() : nullptr, hasCloudsWithDepth ? cloudDetail_.get() : nullptr);

@@ -839,7 +839,11 @@ bool drawEmitterProperties(EditorContext& editor, ParticleEmitter& emitter, bool
         changed |= ui::sliderFloat("Simulation Speed", emitter.simulationSpeed, 0.0f, 4.0f);
         changed |= ui::dragFloat("Inherit Velocity", emitter.inheritVelocity, 0.01f, -2.0f, 2.0f);
         ui::tooltip("The share of the entity's own movement each particle is born with: sparks off a moving grinder");
-        changed |= ui::dragInt("Max Particles", emitter.maxParticles, 4.0f, 1, 100000);
+        changed |= ui::dragInt("Max Particles", emitter.maxParticles, 4.0f, 1, emitter.onGPU ? 1000000 : 100000);
+        changed |= ui::checkbox("On the GPU", emitter.onGPU);
+        ui::tooltip("Its particles are kept and moved by the GPU: hundreds of thousands of them (rain over a town, a sandstorm, spray). "
+                    "A script cannot read them, and those blended as matter are not sorted among themselves");
+        if (emitter.onGPU && emitter.space == ParticleEmitter::Space::Local) ImGui::TextDisabled("On the GPU, collisions are for the World space.");
         ImGui::TreePop();
     }
     if (particleModule("Emission", nullptr, changed, true)) {
@@ -985,6 +989,30 @@ bool drawEmitterProperties(EditorContext& editor, ParticleEmitter& emitter, bool
     if (hasSheet != sheetWas) {
         if (!hasSheet) emitter.sheetColumns = emitter.sheetRows = 1;
         else emitter.sheetColumns = 2, emitter.sheetRows = 2;
+    }
+    bool hasTrail = emitter.trailPoints >= 2;
+    bool trailWas = hasTrail;
+    if (particleModule("Trails", &hasTrail, changed, false)) {
+        if (!emitter.onGPU) ImGui::TextDisabled("Trails are drawn for emitters on the GPU.");
+        changed |= ui::dragInt("Points", emitter.trailPoints, 0.1f, 2, 16);
+        ui::tooltip("How many places of its way each particle keeps: more is a smoother ribbon");
+        changed |= ui::dragFloat("Length", emitter.trailSeconds, 0.01f, 0.01f, 10.0f, "%.2f s of its way");
+        changed |= ui::dragFloat("Width", emitter.trailWidth, 0.005f, 0.0f, 10.0f, "%.3f m");
+        ui::tooltip("0: half the particle's own size, so it narrows as the particle does");
+        changed |= ui::sliderFloat("Taper", emitter.trailTaper, 0.0f, 1.0f);
+        ui::tooltip("The share of that width left at its far end: 0 comes to a point");
+        changed |= ui::sliderFloat("Fade", emitter.trailFade, 0.0f, 1.0f);
+        ui::tooltip("The share of its color left at its far end: 0 fades out");
+        if (!emitter.texture.empty()) {
+            changed |= ui::checkbox("Its Picture Along It", emitter.trailPicture);
+            ui::tooltip("The picture laid along the ribbon instead of a plain streak");
+        }
+        ImGui::TreePop();
+    }
+    if (hasTrail != trailWas) {
+        emitter.trailPoints = hasTrail ? std::max(emitter.trailPoints, 8) : 0;
+        if (hasTrail) emitter.onGPU = true;         // there is nowhere else they are kept
+        changed = true;
     }
     if (particleModule("Renderer", nullptr, changed, true)) {
         int mode = int(emitter.renderMode);

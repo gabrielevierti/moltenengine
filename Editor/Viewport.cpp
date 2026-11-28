@@ -999,6 +999,10 @@ std::vector<std::string> renderStatsLines(const RenderStats& stats) {
     lines.push_back(text);
     std::snprintf(text, sizeof(text), "Lights   %d", stats.lights);
     lines.push_back(text);
+    if (stats.gpuParticles > 0) {
+        std::snprintf(text, sizeof(text), "Particles on the GPU   %d alive", stats.gpuParticles);
+        lines.push_back(text);
+    }
     return lines;
 }
 

@@ -465,6 +465,9 @@ private:
                 ui::tooltip("How far the detail of far things lasts: 0.5 half as far, 2 twice");
                 edited |= ui::checkbox("Light Probes", q.lightProbes);
                 ui::tooltip("The light baked into a scene's Light Probe Volumes (Lighting > Baked Light)");
+                edited |= ui::sliderFloat("Particles on the GPU", q.gpuParticleShare, 0.05f, 1.0f);
+                ui::tooltip("The share of its Max Particles an emitter on the GPU gets here, and of what it emits: a sandstorm of a million "
+                            "on a Mac is a hundred thousand on a phone, thinner but the same");
                 break;
             }
         }

@@ -35,7 +35,14 @@ TEST(gpu_structs_have_the_sizes_the_shaders_expect) {
     CHECK(offsetof(gpu::LightData, type) == 48);
     CHECK(offsetof(gpu::LightData, right) == 96 && offsetof(gpu::LightData, cookie) == 112 && offsetof(gpu::LightData, volumetric) == 116);
     CHECK(offsetof(gpu::FrameUniforms, cascadeSplits) == 256);
-    CHECK(sizeof(gpu::FrameUniforms) == 832 && offsetof(gpu::FrameUniforms, lightning) == 624 && offsetof(gpu::FrameUniforms, snow) == 816);
+    // The particles: what the GPU keeps of each, what it bounces off, and what its kernels and
+    // its drawing are told (Rendering/ParticlesGPU.hpp).
+    CHECK(sizeof(gpu::GpuParticle) == 64 && sizeof(gpu::ParticleObstacle) == 48);
+    CHECK(sizeof(gpu::ParticleDrawUniforms) == 192 && offsetof(gpu::ParticleDrawUniforms, trailLook) == 176);
+    CHECK(sizeof(gpu::ParticleSimUniforms) == 416 && offsetof(gpu::ParticleSimUniforms, emit) == 400);
+    CHECK(offsetof(gpu::ParticleSimUniforms, toLocal) == 64 && offsetof(gpu::ParticleSimUniforms, bornDirection) == 256);
+    CHECK(offsetof(gpu::FrameUniforms, globalLightCount) == 832 && offsetof(gpu::FrameUniforms, clusterGrid) == 848 && offsetof(gpu::FrameUniforms, clusterDepth) == 864);
+    CHECK(sizeof(gpu::FrameUniforms) == 880 && offsetof(gpu::FrameUniforms, lightning) == 624 && offsetof(gpu::FrameUniforms, snow) == 816);
     CHECK(sizeof(gpu::CloudResolveUniforms) == 160 && offsetof(gpu::CloudResolveUniforms, offset) == 144);
     CHECK(offsetof(gpu::FrameUniforms, seaShallow) == 768 && offsetof(gpu::FrameUniforms, seaLook) == 784 && offsetof(gpu::FrameUniforms, seaFoam) == 800);
     CHECK(offsetof(gpu::FrameUniforms, seaAbsorb) == 720 && offsetof(gpu::FrameUniforms, seaColor) == 736 && offsetof(gpu::FrameUniforms, cameraUnderwater) == 752);

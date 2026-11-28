@@ -990,7 +990,8 @@ All of them take a World, so a game built from them can be played without a scre
 - `Vec2 anchor{0.5f, 0.0f};` — where on the screen: 0 0 is the top left, 1 1 the bottom right
 - `Vec2 offset{0, 28};` — from the anchor, in points
 - `std::string font;` — a font of Assets ("Fonts/Title", made by Tools/bake_font.py); empty for the game's own
-- `static std::string filled(const World& world, const std::string& text);` — The text with the values filled in.
+- `std::string align = "Auto";` — Which way the words run from where it is: "Left", "Center", "Right", or "Auto": by the side of the screen it is anchored to (left on the left, right on the right, centered between).
+- `static std::string filled(const World& world, const std::string& text);` — The text with the values filled in: {name} is a shared value (a whole number as one, others with a decimal), {name:0} rounded to a whole number, {name:percent} a share as a percentage, {name:time} seconds as a clock, {name:A|B|C} the word the value counts to.
 
 ### UIPanel
 
@@ -1523,10 +1524,11 @@ How a surface looks: the inputs of the physically based shader. The layout follo
 
 Particle emitters simulated on the CPU and drawn as camera-facing quads with one instanced draw call per emitter.
 
-CPU particles are the right default for gameplay effects: a few hundred sparks, puffs of dust, a burst when something is collected. They can collide with game logic and cost almost nothing at these counts. (For hundreds of thousands of particles, move the simulation into a compute shader, as the Compute Shaders chapter of the site does.)
+These are the right default for gameplay effects: a few hundred sparks, puffs of dust, a burst when something is collected. They can collide with game logic and cost almost nothing at these counts. For hundreds of thousands of them -- rain over a town, a sandstorm, spray -- an emitter asks for the GPU instead (`onGPU`, Rendering/ParticlesGPU.hpp), which keeps and moves them in compute kernels; both simulations do the same arithmetic, and share the clock that counts how many are born in a step (`particleBirths`).
 
 - `struct Particle`
 - `struct ParticleEmitter` — Component: a particle system, made of the same modules as Unity's. Main and Emission say how many and for how long; Shape where they are born; Velocity, Forces and Noise how they move; Collision what they meet; Color and Size how they look over their life; Renderer how they are drawn. The emitter sits at its entity and emits along `direction` in the entity's own axes; with `space` World a particle is then left where it is, with Local it moves with the entity.
+- `struct ParticleBirths` — How many particles are born in one step, and the emitter's own clock with them: the delay before it starts, the duration after which it stops (and starts over, if it loops), the bursts that repeat, the rate, and the rate per meter the emitter moves. Both simulations share this, so that an effect emits the same whichever of them runs it. `anyAlive` says whether any of its particles are still there, which is what a looping effect waits for.
 - `Vec4 particleColor(const ParticleEmitter& emitter, float t);` — The color and the size of a particle at a share of its life from 0 (born) to 1 (gone).
 - `std::string writeEffect(const ParticleEmitter& emitter);` — An effect as text, one setting per line, and back: what a `.effect` file holds, so that an effect is made once and put on as many entities, in as many scenes, as use it.
 - `bool setEffectValue(ParticleEmitter& emitter, const std::string& key, const std::vector<float>& values);` — One setting by name ("rate", "colorStart"...) from the numbers that follow it. False for a name nobody knows.
@@ -1591,11 +1593,26 @@ CPU particles are the right default for gameplay effects: a few hundred sparks, 
 - `enum RenderMode { Billboard, Stretched, Horizontal, Vertical }` — Billboard: a square facing the camera. Stretched: a streak `stretch` seconds of its way long. Horizontal: lying flat (ripples, a glow on the ground). Vertical: upright, turning to the camera round its up axis.
 - `float softness = 0;` — meters: fades out where it meets a surface, instead of a hard line
 - `float lit = 0;` — 0: its own color, glowing; 1: lit by the sun and the sky like smoke or dust
+- `bool onGPU = false;` — Its particles live on the GPU and may be hundreds of thousands: rain over a town, a sandstorm, the spray behind a hull. A script cannot read them (`particles` stays empty), and those blended the ordinary way are not sorted among themselves.
+- `int trailPoints = 0;` — places of its way each particle keeps for a ribbon behind it, 2 to 16 (0: no trail)
+- `float trailSeconds = 0.35f;` — how many seconds of its way that ribbon is long
+- `float trailWidth = 0;` — how wide it is where the particle is, in meters; 0: half the particle's size
+- `float trailTaper = 0.2f;` — the share of that width left at its end (0: a point)
+- `float trailFade = 0;` — the share of its color left at its end (0: faded out)
+- `bool trailPicture = false;` — its picture laid along the ribbon, instead of a plain streak
 - `void burst(int count);` — Emits `count` particles at once on the next update.
 - `bool isSimulated = true;` — Off, it is left alone and shows nothing: an editor turns it off for emitters nobody is looking at, so that a scene full of them costs nothing while it is being built.
 - `float burstTimer = 0, age = 0;` — since the last burst, and since it began
 - `Vec3 lastOrigin{0, 0, 0};` — where the emitter was the update before: what it emits is spread along the way
 - `float distanceAccumulator = 0;` — meters moved, for the rate per meter
+
+### ParticleBirths
+
+- `int count = 0;` — born now
+- `Vec3 from{0, 0, 0};` — where the emitter was the step before
+- `Vec3 moved{0, 0, 0};` — how far it came since (nothing if it was put somewhere else instead of moving there)
+- `Vec3 velocity{0, 0, 0};` — how fast it is going, from that
+- `bool knowsWhereItWas = false;` — false on its first step: the newborn are not spread along a way nobody knows
 
 ## Rendering/Renderer.hpp
 

@@ -24,9 +24,12 @@
 #include "Rendering/DebugDraw.hpp"
 #include "Rendering/Environment.hpp"
 #include "Rendering/FrameAllocator.hpp"
+#include "Rendering/FrameDebugger.hpp"
 #include "Rendering/Skinning.hpp"
 #include "Rendering/GpuTimer.hpp"
+#include "Rendering/LightClusters.hpp"
 #include "Rendering/LightProbes.hpp"
+#include "Rendering/ParticlesGPU.hpp"
 #include "Rendering/Material.hpp"
 #include "Rendering/SurfaceShader.hpp"
 #include "Scene/Scene.hpp"
@@ -381,6 +384,7 @@ struct RenderStats {
     int lights = 0;
     int shadowCasters = 0;      // things whose shadow reaches the view: drawn into at least one cascade
     int shadowedLights = 0;     // point and spot lights casting shadows in the picture (their maps drawn)
+    int gpuParticles = 0;       // particles alive in the emitters the GPU simulates, as it counted them
 
     /// Everything the GPU was asked to draw.
     int total() const { return drawCalls + shadowDraws + depthDraws + passes + overlayDraws; }
@@ -502,6 +506,21 @@ public:
     /// view is drawn; none: the scene's as they are.
     const struct GameQuality* quality = nullptr;
 
+    /// One frame kept pass by pass, for Window > Frame Debugger: nothing is recorded until a
+    /// frame is asked for (Rendering/FrameDebugger.hpp).
+    FrameDebugger frames;
+
+    /// What one pass of the frame drew. Counted for every frame, always: the names are the
+    /// engine's own words, which live as long as the program, so this costs nothing but the
+    /// numbers. Shown beside the GPU's times in the Profiler.
+    struct PassTally {
+        const char* name = "";
+        int draws = 0, instances = 0, triangles = 0;
+    };
+    /// The passes of the frame before this one, in the order they ran: the last whole frame,
+    /// so that the interface drawn inside this one does not show it half counted.
+    const std::vector<PassTally>& passTallies() const { return lastTallies_; }
+
     /// Draws a frame into memory instead: `width` x `height` pixels, four bytes each (red,
     /// green, blue, alpha), rows from the top. For screenshots and for running without a window.
     std::vector<uint8_t> renderToImage(Scene& scene, const Canvas& canvas, int width, int height, double time);
@@ -568,6 +587,10 @@ private:
     /// what is seen, the nearest and brightest first, as many as the quality allows), and where each
     /// view of each is in the atlas: written into `lights` (LightData::shadow) and lightShadowViews_.
     void chooseLightShadows(gpu::LightData* lights, int count, const View& view);
+    /// The lights of this picture (collectLights), and which reach each cluster of its view.
+    std::vector<gpu::LightData> lights_;
+    LightClusters lightClusters_;
+    FrameAllocator::Allocation lightClusterBuffer_;
     /// Their shadow maps: what casts a shadow and is in each light's view, drawn into its square.
     void renderLightShadows(MTL::CommandBuffer* commandBuffer, const std::vector<DrawItem>& items);
     /// The light the volumetric lights give the air, over the whole picture (fragment_lights_in_air).
@@ -580,6 +603,14 @@ private:
     void drawBatches(MTL::RenderCommandEncoder* encoder, const std::vector<Batch>& batches, MeshPass pass,
                      MTL::PixelFormat colorFormat, int sampleCount, bool bothSides = false);
     void drawParticles(MTL::RenderCommandEncoder* encoder, Scene& scene, const View& view);
+    /// The emitters that ask for it, stepped by the kernels: once a frame, before any view is
+    /// drawn (every view of an editor then draws the same particles).
+    void stepGpuParticles(MTL::CommandBuffer* commandBuffer, Scene& scene);
+    /// One emitter's GPU particles: the squares, and the ribbons behind them if it has any. The
+    /// count comes from the GPU itself, in the draw's own arguments.
+    void drawGpuParticles(MTL::RenderCommandEncoder* encoder, const ParticleEmitter& emitter, const GpuParticles::State& state,
+                          const Mat4& world, MTL::Texture* picture, Vec4 shading);
+    GpuParticles gpuParticles_;
     void drawDebugLines(MTL::RenderCommandEncoder* encoder);
     void drawCanvas(MTL::RenderCommandEncoder* encoder, const Canvas& canvas, MTL::Texture* target);
     /// A thing that casts a shadow into the view, and the cascades its shadow reaches (a bit each).
@@ -680,6 +711,13 @@ private:
     FrameAllocator allocators_[kFramesInFlight];
     int frameIndex_ = 0;
     uint64_t frameNumber_ = 0;
+    bool inPassCopy_ = false;               // the frame debugger is copying a pass's result: that pass is not one of the frame's
+    /// What each pass of the frame drew: filled as the passes are made, and handed over whole
+    /// at the start of the next frame (passTallies).
+    std::vector<PassTally> tallies_, lastTallies_;
+    RenderStats talliedAt_;                 // what had been drawn when the pass being counted began
+    /// Closes the pass being counted: what has been drawn since it began is its.
+    void closeTally();
     double time_ = 0;                               // of the frame being drawn
     dispatch_semaphore_t frameSemaphore_;
     std::atomic<float> lastGpuMilliseconds_{0};
@@ -696,6 +734,8 @@ private:
     void refitMovedMeshes(MTL::CommandBuffer* commandBuffer);
     /// A pass's encoder, its time taken by the GPU timer under `name`, which is also its label.
     MTL::RenderCommandEncoder* encoderFor(MTL::CommandBuffer* commandBuffer, MTL::RenderPassDescriptor* pass, const char* name);
+    /// Turns what a pass drew into the small picture the frame debugger keeps for it.
+    void copyPassPicture(MTL::CommandBuffer* commandBuffer, const FrameDebugger::Pass& pass, MTL::Texture* from);
     float dynamicScale_ = 1.0f;
     int framesSinceScaleChange_ = 0;
     void adjustDynamicScale();

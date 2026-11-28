@@ -28,7 +28,9 @@ public:
 
     /// Starts the work. `team` is the Apple developer team that signs the application; it may
     /// be empty for OpenInXcode (it is then chosen in Xcode). False if one is already running.
-    bool start(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal);
+    /// `isDevelopment` makes a development build: the game on the device shows its statistics
+    /// and where its time goes when three fingers land on the screen (a phone has no F1).
+    bool start(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal, bool isDevelopment = false);
     /// Runs any script the same way: beside the editor, its lines kept for takeLines().
     bool startScript(const std::string& text);
     /// A Mac application made ready for other Macs: signed with the Developer ID certificate in
@@ -46,7 +48,8 @@ public:
     static std::string buildDirectory(const Project& project) { return project.directory + "/Build/iOS"; }
 
     /// The script that is run: for tests, and for whoever wants to see what the button does.
-    static std::string script(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal);
+    static std::string script(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal,
+                              bool isDevelopment = false);
 
 private:
     std::thread worker_;

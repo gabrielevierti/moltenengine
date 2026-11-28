@@ -22,7 +22,8 @@
 //                   the light it bounces, reflections, and how many rays each sends
 //   Effects         ambient occlusion, bloom, shafts of light, lights in the air, motion blur, depth of field
 //   Sky             whether clouds have depth, and how finely they are walked through
-//   Detail          how far the detail of far things lasts, and baked light probes
+//   Detail          how far the detail of far things lasts, baked light probes, how many
+//                   particles the emitters on the GPU get
 //
 //   molten-quality 3
 //   start "High"
@@ -88,6 +89,10 @@ struct GameQuality {
     // ---- Detail
     float detailDistance = 1.0f;        // how far detail lasts (LOD groups, foliage): 0.5 half as far, 2 twice
     bool lightProbes = true;            // the light baked into a scene's Light Probe Volumes
+    /// The share of its Max Particles an emitter the GPU simulates gets here, and of what it
+    /// emits: a sandstorm of a million on a Mac is a hundred thousand on a phone, and looks the
+    /// same but thinner. The processor's emitters are small enough to be left alone.
+    float gpuParticleShare = 1.0f;
 
     /// The four a new project has: Low, Medium, High, Ultra.
     static GameQuality preset(Level level);

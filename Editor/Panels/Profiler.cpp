@@ -209,18 +209,31 @@ private:
             char heading[96];
             std::snprintf(heading, sizeof(heading), "The GPU, pass by pass: %.2f ms", double(total));
             ImGui::SeparatorText(heading);
-            ui::tooltip("What each pass of the picture costs the graphics chip, averaged over the last frames, in the order they run. The longest are where to look first: Project Settings > Quality says how much each is asked for.");
-            if (ImGui::BeginTable("##gpu", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
+            ui::tooltip("What each pass of the picture costs the graphics chip, averaged over the last frames, in the order they run, with what each drew. The longest are where to look first: Project Settings > Quality says how much each is asked for.");
+            // What each pass drew, from the last whole frame: the same passes in the same order.
+            const std::vector<Renderer::PassTally>& tallies = editor.engine.renderer().passTallies();
+            if (ImGui::BeginTable("##gpu", 5, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_SizingStretchProp)) {
                 ImGui::TableSetupColumn("Pass", ImGuiTableColumnFlags_WidthStretch, 3.0f);
                 ImGui::TableSetupColumn("ms", ImGuiTableColumnFlags_WidthStretch, 1.0f);
+                ImGui::TableSetupColumn("draws", ImGuiTableColumnFlags_WidthStretch, 0.9f);
+                ImGui::TableSetupColumn("triangles", ImGuiTableColumnFlags_WidthStretch, 1.1f);
                 ImGui::TableSetupColumn("of the GPU's frame", ImGuiTableColumnFlags_WidthStretch, 1.6f);
                 ImGui::TableHeadersRow();
-                for (const GpuTimer::Pass& pass : passes) {
+                for (size_t row = 0; row < passes.size(); row++) {
+                    const GpuTimer::Pass& pass = passes[row];
+                    // The pass at the same place of the last frame, if it is the same pass.
+                    const Renderer::PassTally* drew = row < tallies.size() && pass.name == tallies[row].name ? &tallies[row] : nullptr;
                     ImGui::TableNextRow();
                     ImGui::TableNextColumn();
                     ImGui::TextUnformatted(pass.name.c_str());
                     ImGui::TableNextColumn();
                     ImGui::Text("%.3f", double(pass.milliseconds));
+                    ImGui::TableNextColumn();
+                    if (drew) ImGui::Text("%d", drew->draws);
+                    ImGui::TableNextColumn();
+                    // A full-screen pass has no triangles worth counting: it is one, over everything.
+                    if (drew && drew->triangles > 0) ImGui::Text("%.1fk", double(drew->triangles) / 1000.0);
+                    else if (drew) ImGui::TextUnformatted("\u2014");
                     ImGui::TableNextColumn();
                     float share = total > 0 ? pass.milliseconds / total : 0;
                     ImVec2 bar = ImGui::GetCursorScreenPos();

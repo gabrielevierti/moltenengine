@@ -65,7 +65,8 @@ std::string phoneAssetsFor(const Project& project, const std::string& buildFolde
 
 }  // namespace
 
-std::string DeviceExport::script(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal) {
+std::string DeviceExport::script(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal,
+                                 bool isDevelopment) {
     std::string build = buildDirectory(project);
     std::string name = project.name.empty() ? std::string("Game") : project.name;
     std::string identifier = identifierFor(project);
@@ -84,7 +85,8 @@ std::string DeviceExport::script(const Project& project, const std::string& engi
          " -DMOLTEN_IOS_BUNDLE_ID=" + shellQuoted(identifier) + " -DMOLTEN_IOS_NAME=" + shellQuoted(name) + " -DMOLTEN_IOS_TEAM=" + shellQuoted(team) +
          " -DMOLTEN_IOS_VERSION=" + shellQuoted(project.version.empty() ? std::string("1.0") : project.version) + " -DMOLTEN_IOS_BUILD_NUMBER=\"$BUILD_NUMBER\"" +
          " -DMOLTEN_IOS_ICON=" + shellQuoted(phoneIconFor(project.iconFile(engineRoot), build)) +
-         " -DMOLTEN_IOS_ASSETS=" + shellQuoted(phoneAssetsFor(project, build)) + " || exit 1\n";
+         " -DMOLTEN_IOS_ASSETS=" + shellQuoted(phoneAssetsFor(project, build)) +
+         " -DMOLTEN_IOS_DEVELOPMENT=" + std::string(isDevelopment ? "ON" : "OFF") + " || exit 1\n";
     if (goal == Goal::OpenInXcode) {
         s += "echo '== Opening it in Xcode: choose the MoltenPlayer scheme and your device, and press Run'\n";
         s += "open \"$BUILD/MoltenMetalEngine.xcodeproj\" || exit 1\n";
@@ -152,8 +154,8 @@ DeviceExport::~DeviceExport() {
     if (worker_.joinable()) worker_.join();
 }
 
-bool DeviceExport::start(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal) {
-    return startScript(script(project, engineRoot, team, goal));
+bool DeviceExport::start(const Project& project, const std::string& engineRoot, const std::string& team, Goal goal, bool isDevelopment) {
+    return startScript(script(project, engineRoot, team, goal, isDevelopment));
 }
 
 std::string DeviceExport::notarizeScript(const std::string& application, const std::string& profile) {

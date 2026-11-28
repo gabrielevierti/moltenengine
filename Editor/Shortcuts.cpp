@@ -85,6 +85,7 @@ Shortcuts::Shortcuts() {
         {"windowProject", "Project", "Window", "Cmd+5"},
         {"windowConsole", "Console", "Window", "Shift+Cmd+C"},
         {"windowProfiler", "Profiler", "Window", "Cmd+7"},
+        {"windowFrameDebugger", "Frame Debugger", "Window", ""},
     };
     for (const auto& line : defaults) {
         Action action{line[0], line[1], line[2], parseChord(line[3]), parseChord(line[3])};

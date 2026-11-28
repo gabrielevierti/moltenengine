@@ -2,10 +2,12 @@
 // Particle emitters simulated on the CPU and drawn as camera-facing quads with one
 // instanced draw call per emitter.
 //
-// CPU particles are the right default for gameplay effects: a few hundred sparks, puffs
-// of dust, a burst when something is collected. They can collide with game logic and
-// cost almost nothing at these counts. (For hundreds of thousands of particles, move the
-// simulation into a compute shader, as the Compute Shaders chapter of the site does.)
+// These are the right default for gameplay effects: a few hundred sparks, puffs of dust, a
+// burst when something is collected. They can collide with game logic and cost almost nothing
+// at these counts. For hundreds of thousands of them -- rain over a town, a sandstorm, spray --
+// an emitter asks for the GPU instead (`onGPU`, Rendering/ParticlesGPU.hpp), which keeps and
+// moves them in compute kernels; both simulations do the same arithmetic, and share the clock
+// that counts how many are born in a step (`particleBirths`).
 #pragma once
 
 #include "Scene/Scene.hpp"
@@ -130,6 +132,18 @@ struct ParticleEmitter {
     float softness = 0;                     // meters: fades out where it meets a surface, instead of a hard line
     float lit = 0;                          // 0: its own color, glowing; 1: lit by the sun and the sky like smoke or dust
 
+    // ---- simulated on the GPU (Rendering/ParticlesGPU.hpp)
+    /// Its particles live on the GPU and may be hundreds of thousands: rain over a town, a
+    /// sandstorm, the spray behind a hull. A script cannot read them (`particles` stays empty),
+    /// and those blended the ordinary way are not sorted among themselves.
+    bool onGPU = false;
+    int trailPoints = 0;                    // places of its way each particle keeps for a ribbon behind it, 2 to 16 (0: no trail)
+    float trailSeconds = 0.35f;             // how many seconds of its way that ribbon is long
+    float trailWidth = 0;                   // how wide it is where the particle is, in meters; 0: half the particle's size
+    float trailTaper = 0.2f;                // the share of that width left at its end (0: a point)
+    float trailFade = 0;                    // the share of its color left at its end (0: faded out)
+    bool trailPicture = false;              // its picture laid along the ribbon, instead of a plain streak
+
     /// Emits `count` particles at once on the next update.
     void burst(int count) { pendingBurst += count; }
 
@@ -147,6 +161,20 @@ struct ParticleEmitter {
     bool hasLastOrigin = false;
     float distanceAccumulator = 0;          // meters moved, for the rate per meter
 };
+
+/// How many particles are born in one step, and the emitter's own clock with them: the delay
+/// before it starts, the duration after which it stops (and starts over, if it loops), the
+/// bursts that repeat, the rate, and the rate per meter the emitter moves. Both simulations
+/// share this, so that an effect emits the same whichever of them runs it. `anyAlive` says
+/// whether any of its particles are still there, which is what a looping effect waits for.
+struct ParticleBirths {
+    int count = 0;                   // born now
+    Vec3 from{0, 0, 0};              // where the emitter was the step before
+    Vec3 moved{0, 0, 0};             // how far it came since (nothing if it was put somewhere else instead of moving there)
+    Vec3 velocity{0, 0, 0};          // how fast it is going, from that
+    bool knowsWhereItWas = false;    // false on its first step: the newborn are not spread along a way nobody knows
+};
+ParticleBirths particleBirths(ParticleEmitter& emitter, Vec3 origin, float dt, bool anyAlive);
 
 /// The color and the size of a particle at a share of its life from 0 (born) to 1 (gone).
 Vec4 particleColor(const ParticleEmitter& emitter, float t);

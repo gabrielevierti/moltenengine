@@ -19,6 +19,7 @@
 typedef float2 simd_float2;
 typedef float3 simd_float3;
 typedef float4 simd_float4;
+typedef uint4 simd_uint4;
 typedef float3x3 simd_float3x3;
 typedef float4x4 simd_float4x4;
 #else
@@ -42,6 +43,10 @@ enum {
     MMBufferLightShadows = 10,           // LightShadowViews: the point and spot lights' shadow maps, where each is in the atlas
     MMBufferProbeVolumes = 11,           // ProbeVolumes: the grids of baked light probes (Rendering/LightProbes.hpp)
     MMBufferProbes = 12,                 // float4[], six for each probe: what those grids hold
+    MMBufferClusters = 13,               // uint[]: the lights of each cluster of the view (Rendering/LightClusters.hpp)
+    MMBufferParticleList = 14,           // uint[]: the slots of the particles the GPU keeps alive, one for each instance drawn
+    MMBufferParticleLook = 15,           // ParticleDrawUniforms: how an emitter's particles look over their lives
+    MMBufferParticleTrails = 16,         // float4[]: the places each particle has been, for its trail
 };
 
 enum {
@@ -73,7 +78,7 @@ enum {
 };
 
 enum {
-    MMMaxLights   = 64,
+    MMMaxLights   = 1024,    // point, spot and area lights are clustered: a pixel adds up only those that reach it
     MMMaxCookies  = 16,      // different cookies in a scene at once; lights past these shine without theirs
     MMCookieSize  = 256,
     MMMaxLightShadowViews = 48,  // shadow maps of point and spot lights in a picture: a spot light takes one, a point light six
@@ -202,6 +207,15 @@ typedef struct {
     simd_float4 seaLook;             // x how much light its body scatters back, y how much it mirrors, z its ripples, w its caustics
     simd_float4 seaFoam;             // x foam where it meets what stands in it, y white crests where waves break
     simd_float4 snow;                // x how much snow has settled on what faces up and is out in it, 0 to 1 (WeatherSettings::snowSettles)
+    // The lights are in this order: the directional ones (the sun first), then those that light
+    // the air (LightData::volumetric), then the rest.
+    uint32_t globalLightCount;       // lights [0, this) reach every pixel: every pixel adds them up
+    uint32_t lightsInAirEnd;         // lights [0, this) are all that can light the air (fragment_lights_in_air)
+    // Clustered lights (Rendering/LightClusters.hpp): the view cut into tiles across the screen and
+    // slices in depth. A pixel adds up the lights past globalLightCount that its cluster lists in
+    // MMBufferClusters: for cluster c, buffer[2c] is where its list starts and buffer[2c + 1] how long it is.
+    simd_uint4 clusterGrid;          // x tiles across, y tiles down (tile 0 at the top), z slices; w 0: no clusters, every pixel adds up every light
+    simd_float4 clusterDepth;        // x where the first slice starts (m), y slices per unit of log(depth / x), z where the last ends: past it no cluster
 } FrameUniforms;
 
 // The grids of baked light probes (Rendering/LightProbes.hpp). Each probe has six float4 in
@@ -451,5 +465,75 @@ typedef struct {
     simd_float4 look;                // x: its turn (radians), y: the frame of its sheet, z, w: the sheet's columns and rows (0: no picture)
     simd_float4 shading;             // x: how lit by the sun and sky (0 glows), y: soft edge in meters (0 hard), z: render mode, w: 1 a ring (a ripple) instead of a dot
 } ParticleInstance;
+
+// What the frame debugger's full-screen pass is told about the picture it is copying
+// (Rendering/FrameDebugger.hpp).
+typedef struct {
+    simd_float4 look;      // x: 0 bright colors, 1 one channel, 2 the normals as they are stored; y: which slice of an array
+} ShowUniforms;
+
+// ---------------------------------------------------------------- particles on the GPU
+
+enum {
+    MMMaxParticleObstacles = 32,   // what the particles of one emitter bounce off: the nearest to it
+    MMMaxTrailPoints       = 16,   // places of its way a particle keeps for its trail
+};
+
+// A particle as the GPU keeps it from frame to frame (Rendering/ParticlesGPU.hpp). Its slot is
+// empty when its whole life is 0: nothing is drawn for it, and a newborn may take the slot.
+typedef struct {
+    simd_float4 place;      // xyz where it is (its system's space), w how long it has lived, in seconds
+    simd_float4 velocity;   // xyz meters a second, w its whole life in seconds (0: this slot is empty)
+    simd_float4 look;       // x how it is turned (radians), y how fast it turns, z its own size, w its own brightness
+    simd_float4 own;        // x the frame of its sheet it started on, y seconds since its trail last kept a place, z, w free
+} GpuParticle;
+
+// A collider as the particles meet it (the same three shapes the processor's particles bounce off).
+typedef struct {
+    simd_float4 middle;        // xyz where it is, w its shape: 0 a box, 1 a sphere, 2 a capsule
+    simd_float4 rotation;      // which way it lies, as a quaternion (xyz, w)
+    simd_float4 size;          // a box: xyz half its sides. A sphere or a capsule: x its radius, y half the height of its line
+} ParticleObstacle;
+
+// What the drawing of an emitter's GPU particles needs: how they look over their lives, which
+// the processor works out per particle for its own (Rendering/Particles.cpp, particleColor).
+typedef struct {
+    simd_float4x4 world;        // a system that lives in its entity's axes is drawn through it
+    simd_float4 colorStart, colorMiddle, colorEnd;
+    simd_float4 sizes;          // x at birth, y in the middle, z at the end, w 1 if it has a middle
+    simd_float4 sheet;          // x the picture's columns (0: no picture), y its rows, z frames a second (0: the whole sheet over its life), w where its middle color is on the way
+    simd_float4 shading;        // as ParticleInstance::shading: x how lit, y its soft edge in meters, z how it is drawn, w 1 a ring
+    simd_float4 look;           // x seconds of its way drawn as a streak (0: a dot), y 1 it lives in the entity's axes, z how many places its trail keeps, w 1 the picture is laid along the trail
+    simd_float4 trailLook;      // x how wide it is where the particle is (meters, or shares of the particle's size if 0), y the share of that width at its end, z how much of its color is left at its end
+} ParticleDrawUniforms;
+
+// Everything one emitter's kernels need for a step. Only float4 and matrices, so that both
+// languages lay it out the same way whatever they do with smaller types.
+typedef struct {
+    simd_float4x4 world;             // the emitter's place: newborns leave along it, and a system in its own axes is drawn through it
+    simd_float4 toLocal;             // the turn out of the world into the entity's own axes, as a quaternion: how a system that lives there feels the wind
+    simd_float4 gravityAndDrag;      // xyz gravity, in the system's space; w drag
+    simd_float4 upAndBuoyancy;       // xyz which way is up in that space; w how fast hot gas rises at birth
+    simd_float4 windAndInfluence;    // xyz the scene's wind; w how much of it carries them
+    simd_float4 swirl;               // x how fast it swirls, y how large the swirls are, z how fast they change, w how many octaves
+    simd_float4 driftAndRadial;      // xyz meters a second every particle moves along; w meters a second away from the middle
+    simd_float4 middleAndOrbital;    // xyz the middle they move out from and turn round; w radians a second round the axis
+    simd_float4 axisAndGust;         // xyz the axis they turn round; w how gusty the wind is
+    simd_float4 bounce;              // x how much speed a hit keeps, y how much it loses along the surface, z the floor's height, w the share of its life a hit costs
+    simd_float4 steps;               // x the step in seconds, y the time now, z how many slots there are, w how many obstacles
+    simd_float4 flags;               // x 1 it lives in the entity's axes, y 1 it bounces off the floor, z 1 it bounces off the colliders, w 1 it dies when it hits
+    simd_float4 trailShape;          // x how many places a trail keeps (0: no trail), y how many seconds of its way it is long, z how wide it is where the particle is, w how much of that is left at its end
+    // Where a newborn starts, and with what.
+    simd_float4 bornDirection;       // xyz the way out, in the entity's axes; w half the angle of the cone it leaves in
+    simd_float4 bornShape;           // x which shape (ParticleEmitter::Shape), y 1 born on its surface, z the ball it is born in, w how many frames its picture has
+    simd_float4 bornBox;             // xyz the box it is born in
+    simd_float4 bornSpeed;           // x, y the speed it is born with, between these; z, w how long it lives, between these
+    simd_float4 bornTurn;            // x 1 turned at random, y, z how fast it turns, between these, w 1 on a frame of its own
+    simd_float4 bornVary;            // x how much its size differs, y how much its brightness does, z 1 it starts on a frame at random
+    simd_float4 bornFrom;            // xyz where the emitter was the step before; w 1 if that is known
+    simd_float4 bornMoved;           // xyz how far it has moved since
+    simd_float4 bornVelocity;        // xyz how fast the emitter itself goes; w the share of that each is born with
+    simd_uint4 emit;                 // x how many are born now, y the slot to start looking at, z what makes its numbers differ from every other step
+} ParticleSimUniforms;
 
 #endif

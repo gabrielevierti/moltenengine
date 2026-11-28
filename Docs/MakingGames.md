@@ -199,7 +199,7 @@ no longer names the file.
 
 **Layouts.** The default is Unity's: Hierarchy at the left, Inspector at the right, Scene and Game as tabs in the middle, and Explorer, Console and Visual Script as tabs along the bottom. Play, Pause and Step are in the middle of the tool bar, as in Unity and Unreal, with the project and its scene at their left (and a disk that is lit while the scene has changes to save) and, at their right, the scripts' light and the layout menu, which has four arrangements (Default, 2 by 3, Tall and Wide). Arrange the windows as you like and choose Save Layout: it joins the list, on this Mac, for every project. **Export Layout...** writes it to a file to keep or pass on; **Import Layout...** takes one back. The Scene and Game views never get smaller than 360 by 240.
 
-**Where the time goes.** Window > Profiler shows the last five seconds, a bar per frame for the CPU and a line for the GPU, and below them the parts of a frame (events, fixed update, physics, update and each kind of component in it, particles, interface, each pass the renderer prepares, and the time spent waiting for the GPU or the display) with their times: the average of the last second, or one frame's when its bar is clicked. When the CPU's bar is short and the GPU's line is high, the GPU is the limit; much time "Waiting for the GPU" says the same. In a running game, F1 shows the slowest parts of the last frame. Your own code can add parts: `Profiler::Scope timed(world.profiler, "Pathfinding");` times the rest of its block.
+**Where the time goes.** Window > Profiler shows the last five seconds, a bar per frame for the CPU and a line for the GPU, and below them the parts of a frame (events, fixed update, physics, update and each kind of component in it, particles, interface, each pass the renderer prepares, and the time spent waiting for the GPU or the display) with their times: the average of the last second, or one frame's when its bar is clicked. When the CPU's bar is short and the GPU's line is high, the GPU is the limit; much time "Waiting for the GPU" says the same. In a running game, F1 shows the slowest parts of the last frame. **Window > Frame Debugger** is for when something is drawn *wrong* rather than slowly: **Capture a Frame** keeps the next frame the renderer draws, pass by pass, in the order the graphics chip ran them, with what each drew, what it cost, and the picture it left behind -- the shadow maps, the depth before the picture, the ambient occlusion, the scene, each step of the bloom. The pass where the picture first goes wrong is the one at fault. A few passes leave nothing to show and say why: the ones that only compute (posing models, the particles' kernels), those drawing into a target the chip keeps only inside the pass, and the screen itself, which is never read back. Your own code can add parts: `Profiler::Scope timed(world.profiler, "Pathfinding");` times the rest of its block.
 
 **Saving the game.** Preferences hold settings and records; a game in progress goes in a `SaveGame`: numbers, words and positions by name, kept in a slot (a file in the game's Saves folder).
 
@@ -611,7 +611,7 @@ chosen there, so a change shows at once.
 | Ray Tracing | On or off, and each part on its own: the sun's **shadows** (and how many rays along their edges), the **light around things** (and how many rays a pixel), **bounced light** (a red wall in the sun tints the floor), **reflections** (and the roughest surface that still mirrors). Off, or where the GPU cannot trace rays: shadow maps, the screen's ambient occlusion, reflections of the sky |
 | Effects | The screen's ambient occlusion, bloom, the steps of light shafts, lights that light the air, motion blur, depth of field |
 | Sky | Clouds with depth or flat, in how many steps, into how large a picture (a share of the screen's size, never under 35%, however small the scene is drawn) |
-| Detail | How far the far levels of LOD groups and painted foliage last; whether the baked light probes are used |
+| Detail | How far the far levels of LOD groups and painted foliage last; whether the baked light probes are used; the share of its Max Particles an emitter on the GPU gets (a million on a Mac, a hundred thousand on a phone) |
 
 The game's own settings menu lists the levels and lets the player choose: `world.qualityLevels()`
 gives their names, `world.qualityLevel()` the one in use, `world.setQualityLevel("Low")` changes
@@ -1203,7 +1203,8 @@ are switched off until they are wanted:
 - **Main**: playing or not, duration and looping, prewarm (already running when the scene
   starts), start delay, lifetime and speed (between two numbers), size and shade variation,
   gravity, **Simulation Space** (World: what it emitted stays behind as the entity moves on, a
-  trail; Local: carried along), simulation speed, inherit velocity, the most at once.
+  trail; Local: carried along), simulation speed, inherit velocity, the most at once, and **On
+  the GPU** (below).
 - **Emission**: so many a second, so many a meter the entity moves (a trail), a burst at the
   start and bursts that repeat.
 - **Shape**: a cone, a box, a ring, a sphere, a hemisphere or a line, from inside or from the surface.
@@ -1216,6 +1217,9 @@ are switched off until they are wanted:
   a hit, or gone on a hit.
 - **Color** and **Size over Lifetime**: at birth, at a middle point, at death.
 - **Rotation**, **Texture Sheet Animation** (frames a second, a random first frame).
+- **Trails**: a ribbon behind each particle, along the way it has been (for emitters on the GPU):
+  how many places of its way it keeps, how long it is in seconds, how wide it is where the
+  particle is, how it narrows (taper) and fades toward its end, its picture laid along it.
 - **Renderer**: billboard, stretched (a streak), horizontal (lying flat) or vertical (upright);
   a picture with clear around its shape (the engine's Particles/Smoke.png, Flame.png, Spark.png,
   Debris.png, or your own); additive (light) or alpha (matter) blending; **Lit** (lit by the sun
@@ -1224,6 +1228,19 @@ are switched off until they are wanted:
 
 A moving emitter spreads what it emits along the way it came each frame, each particle as old as
 it would be had it been born there: it leaves a smooth line, not a clump every frame.
+
+**On the GPU** (Main) hands the particles to the GPU: it keeps them and moves them itself, and
+there may then be hundreds of thousands of them -- rain over a whole town, a sandstorm, the spray
+behind a hull, sparks off a grinder, and the trails above, which are only drawn for these. Set
+**Max Particles** to how many are wanted (up to a million) and everything else works as before:
+the same modules, the same shapes, the same colliders, the same pictures. Three things are
+different. A script cannot read them (`emitter.particles` stays empty), so what the game must
+know about -- a spark that sets something alight, a drop that fills a bucket -- stays on the
+processor. Particles blended as **matter** (alpha) are not sorted among themselves, so a thick
+cloud of smoke is better left on the processor or made **additive**, which needs no sorting. And
+an emitter that is not being looked at (switched off, or out of the scene) throws its particles
+away instead of keeping them. A few hundred particles are better off on the processor: it
+simulates them at no real cost and a script can reach them.
 
 ## The game's interface
 

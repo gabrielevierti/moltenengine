@@ -232,6 +232,7 @@ void EditorApp::registerCommands() {
     commands.add("windowShaderGraph", "Window/Shader Graph", show("Shader Graph")).when(hasProject);
     commands.line("Window");
     commands.add("windowProfiler", "Window/Profiler", show("Profiler")).when(hasProject);
+    commands.add("windowFrameDebugger", "Window/Frame Debugger", show("Frame Debugger")).when(hasProject);
     commands.add("windowSource", "Window/Source Control", show("Source Control")).when(hasProject);
     commands.line("Window");
     // The whole screen but the Mac's menu bar, where the menus are (the window's green button does the same).
@@ -241,7 +242,7 @@ void EditorApp::registerCommands() {
     // Windows that plugins added.
     commands.add("", "Window/Others").when(hasProject).lists([&editor] {
         static const char* const listed[] = {"Hierarchy", "Inspector", "Explorer", "Console", "Lighting", "Environment", "Rendering", "Post Processing", "Animation", "Timeline", "Animator",
-                                             "Visual Script", "Shader Graph", "Profiler", "Source Control", "Manual", "Project Settings"};
+                                             "Visual Script", "Shader Graph", "Profiler", "Frame Debugger", "Source Control", "Manual", "Project Settings"};
         std::vector<MenuEntry> entries;
         for (auto& item : editor.registry.panels) {
             Panel* panel = item.value.get();

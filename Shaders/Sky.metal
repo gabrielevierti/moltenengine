@@ -477,7 +477,9 @@ fragment float4 fragment_lights_in_air(SkyOut in [[stage_in]],
     const float g = 0.3;                                         // how much more it scatters forward
     float start = pixelNoise(in.position.xy);
     float3 total = float3(0.0);
-    for (uint i = 0; i < frame.lightCount; i++) {
+    // Only the lights that light the air can: they are first, after the directional ones.
+    uint inAir = frame.clusterGrid.w != 0 ? min(frame.lightsInAirEnd, frame.lightCount) : frame.lightCount;
+    for (uint i = frame.clusterGrid.w != 0 ? frame.globalLightCount : 0; i < inAir; i++) {
         LightData light = lights[i];
         if (light.volumetric <= 0.0 || (light.type != MMLightPoint && light.type != MMLightSpot)) continue;
         float range = light.range;

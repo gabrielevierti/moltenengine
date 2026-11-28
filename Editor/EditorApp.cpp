@@ -111,6 +111,7 @@ void EditorApp::start(Engine& engine) {
     registerAssetViewerPanel(editor);
     registerConsolePanel(editor);
     registerProfilerPanel(editor);
+    registerFrameDebuggerPanel(editor);
     registerAnimationPanel(editor);
     registerSequencePanel(editor);
     registerShaderGraphPanel(editor);
@@ -1840,13 +1841,17 @@ void EditorApp::drawBuildWindow() {
                 return;
             }
             deviceLines_.clear();
-            deviceExport_.start(project, findRootDirectory(), appleTeam_, goal);
+            deviceExport_.start(project, findRootDirectory(), appleTeam_, goal, exportsDevelopment_);
         };
         ImGui::BeginDisabled(isBusy);
         ImGui::BeginDisabled(appleTeam_.size() < 6);
         ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.86f, 0.42f, 0.16f, 1.0f));
         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.95f, 0.5f, 0.2f, 1.0f));
         if (ImGui::Button("Build and Put on the Device", ImVec2(250, 34))) begin(DeviceExport::Goal::Install);
+        ImGui::SameLine();
+        ImGui::Checkbox("Development", &exportsDevelopment_);
+        ui::tooltip("A development build: three fingers on the screen show the frame rate, the draw calls and where each frame's time goes.\n"
+                    "A phone has no F1, so that gesture is what turns them on. Leave it off for the build you send to the App Store.");
         ImGui::PopStyleColor(2);
         ImGui::EndDisabled();
         if (appleTeam_.size() < 6) ui::tooltip("Fill in Team first: an application for a device has to be signed");

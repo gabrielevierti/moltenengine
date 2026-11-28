@@ -377,6 +377,36 @@ static void snowOn(thread MaterialSample &m, MeshVertexOut in, constant FrameUni
 // See Engine/Rendering/SurfaceShader.hpp. The next line is where; do not change it.
 // MOLTEN_CUSTOM_SURFACES
 
+// ---------------------------------------------------------------- clustered lights
+
+// Which cluster of the view (Rendering/LightClusters.hpp) a pixel is in, from where it is on the
+// screen and how far in front of the camera: kNoCluster past the last slice, or without clusters.
+constant uint kNoCluster = 0xffffffffu;
+
+static uint clusterOf(float2 pixel, float viewDepth, constant PassUniforms &pass, constant FrameUniforms &frame) {
+    if (frame.clusterGrid.w == 0 || viewDepth >= frame.clusterDepth.z) return kNoCluster;
+    uint3 grid = frame.clusterGrid.xyz;
+    float slice = log(max(viewDepth, frame.clusterDepth.x) / frame.clusterDepth.x) * frame.clusterDepth.y;
+    uint z = min(uint(max(slice, 0.0)), grid.z - 1);
+    uint2 tile = min(uint2(max(pixel / pass.viewportSize, float2(0.0)) * float2(grid.xy)), grid.xy - 1);
+    return (z * grid.y + tile.y) * grid.x + tile.x;
+}
+
+// What one light gives a surface: its light, through its cookie, as much as its shadow lets
+// through, times `dimmed`, reflected toward the eye.
+static float3 lightOnSurface(LightData data, Surface surface, float3 geometricNormal, float3 dimmed,
+                             texture2d_array<float> cookies, sampler linearSampler,
+                             constant LightShadowViews &lightShadows, depth2d<float> lightShadowAtlas, sampler shadowSampler) {
+    LightSample light = sampleLight(data, surface.position);
+    if (all(light.radiance <= 0.0)) return float3(0.0);          // out of its range or its cone: nothing to look up
+    if (data.cookie > 0.5) light.radiance *= lightCookie(data, surface.position, cookies, linearSampler);
+    if (data.shadow > 0.5) light.radiance *= lightShadow(data, surface.position, geometricNormal, lightShadows, lightShadowAtlas, shadowSampler);
+    light.radiance *= dimmed;
+    // (Each part is kept between nothing and a great deal: one that is not a number
+    // would otherwise blacken the whole pixel, and the bloom around it.)
+    return clamp(reflectedLight(surface, light.direction, light.radiance), 0.0, 60000.0);
+}
+
 // `sunVisibility` is how much of the sun reaches this pixel, 0 to 1: from the shadow
 // maps or from tracing rays, whichever the entry point used.
 static float4 shadePixel(MeshVertexOut in, MaterialSample m,
@@ -385,7 +415,8 @@ static float4 shadePixel(MeshVertexOut in, MaterialSample m,
                          sampler shadowSampler, float sunLight, texturecube<float> irradianceMap,
                          texturecube<float> prefilteredMap, texture2d<float> brdfLUT,
                          texture2d<float> ambientOcclusion, sampler linearSampler,
-                         constant ProbeVolumes &probeVolumes, device const float4 *probes) {
+                         constant ProbeVolumes &probeVolumes, device const float4 *probes,
+                         device const uint *clusters) {
 #if MOLTEN_CUSTOM
     // The material's own shader has its say first: what it returns is what is lit.
     if (m.custom > 0.5) {
@@ -504,18 +535,22 @@ static float4 shadePixel(MeshVertexOut in, MaterialSample m,
     surface.occlusion = m.occlusion * mix(1.0, screenOcclusion, frame.ambientOcclusionStrength);
 
     float3 color = m.emissive;
-    for (uint i = 0; i < frame.lightCount; i++) {
-        LightSample light = sampleLight(lights[i], surface.position);
-        if (lights[i].cookie > 0.5) light.radiance *= lightCookie(lights[i], surface.position, cookies, linearSampler);
-        if (lights[i].shadow > 0.5) light.radiance *= lightShadow(lights[i], surface.position, normalize(in.normal), lightShadows, lightShadowAtlas, shadowSampler);
-        if (i == 0) {
-            // By convention the shadow-casting sun is the first light. Without sun
-            // shadows `sunLight` is 1 and this changes nothing.
-            light.radiance *= sunLight * sunThroughSea;
+    float3 geometricNormal = normalize(in.normal);
+    // The lights that reach every pixel: with clusters, the directional ones; without, all.
+    uint everywhere = frame.clusterGrid.w != 0 ? min(frame.globalLightCount, frame.lightCount) : frame.lightCount;
+    for (uint i = 0; i < everywhere; i++) {
+        // By convention the shadow-casting sun is the first light. Without sun
+        // shadows `sunLight` is 1 and this changes nothing.
+        float3 dimmed = i == 0 ? sunLight * sunThroughSea : float3(1.0);
+        color += lightOnSurface(lights[i], surface, geometricNormal, dimmed, cookies, linearSampler, lightShadows, lightShadowAtlas, shadowSampler);
+    }
+    // And the point, spot and area lights that can reach this pixel's cluster.
+    uint cluster = clusterOf(in.position.xy, in.viewDepth, pass, frame);
+    if (cluster != kNoCluster) {
+        uint first = clusters[cluster * 2], count = clusters[cluster * 2 + 1];
+        for (uint k = 0; k < count; k++) {
+            color += lightOnSurface(lights[clusters[first + k]], surface, geometricNormal, float3(1.0), cookies, linearSampler, lightShadows, lightShadowAtlas, shadowSampler);
         }
-        // (Each part is kept between nothing and a great deal: one that is not a number
-        // would otherwise blacken the whole pixel, and the bloom around it.)
-        color += clamp(reflectedLight(surface, light.direction, light.radiance), 0.0, 60000.0);
     }
 #if MOLTEN_EXTRAS
     // The sky's light, matte and mirrored. Where a traced ray found something in the mirrored
@@ -562,6 +597,7 @@ fragment float4 fragment_pbr(MeshVertexOut in [[stage_in]],
                              constant LightShadowViews &lightShadows [[buffer(MMBufferLightShadows)]],
                              constant ProbeVolumes &probeVolumes [[buffer(MMBufferProbeVolumes)]],
                              device const float4 *probes [[buffer(MMBufferProbes)]],
+                             device const uint *clusters [[buffer(MMBufferClusters)]],
                              depth2d<float> lightShadowAtlas [[texture(MMTextureLightShadows)]],
                              sampler materialSampler [[sampler(MMSamplerMaterial)]],
                              sampler shadowSampler [[sampler(MMSamplerShadow)]],
@@ -584,7 +620,7 @@ fragment float4 fragment_pbr(MeshVertexOut in [[stage_in]],
     if (m.water > 0.0) m.waterDepth = waterDepthAt(in, pass, frame, sceneDepth);
 #endif
     return shadePixel(in, m, pass, frame, lights, cookies, lightShadows, lightShadowAtlas, shadowSampler, sunLight, irradianceMap, prefilteredMap, brdfLUT,
-                      ambientOcclusion, linearSampler, probeVolumes, probes);
+                      ambientOcclusion, linearSampler, probeVolumes, probes, clusters);
 }
 
 // The same, for materials with holes cut by the alpha channel (leaves, fences).
@@ -612,6 +648,7 @@ fragment float4 fragment_pbr_masked(MeshVertexOut in [[stage_in]],
                                     constant LightShadowViews &lightShadows [[buffer(MMBufferLightShadows)]],
                                     constant ProbeVolumes &probeVolumes [[buffer(MMBufferProbeVolumes)]],
                                     device const float4 *probes [[buffer(MMBufferProbes)]],
+                                    device const uint *clusters [[buffer(MMBufferClusters)]],
                                     depth2d<float> lightShadowAtlas [[texture(MMTextureLightShadows)]],
                                     sampler materialSampler [[sampler(MMSamplerMaterial)]],
                                     sampler shadowSampler [[sampler(MMSamplerShadow)]],
@@ -632,7 +669,7 @@ fragment float4 fragment_pbr_masked(MeshVertexOut in [[stage_in]],
     m.fogSun = fogInSunlight(in.worldPosition, pass.cameraPosition, in.viewDepth, in.position.xy, frame, shadowMap, shadowSampler);
 #endif
     return shadePixel(in, m, pass, frame, lights, cookies, lightShadows, lightShadowAtlas, shadowSampler, sunLight, irradianceMap, prefilteredMap, brdfLUT,
-                      ambientOcclusion, linearSampler, probeVolumes, probes);
+                      ambientOcclusion, linearSampler, probeVolumes, probes, clusters);
 }
 
 // The same two functions with the sun's shadow traced instead of looked up. They are
@@ -667,6 +704,7 @@ fragment float4 fragment_pbr_traced(MeshVertexOut in [[stage_in]],
                              constant LightShadowViews &lightShadows [[buffer(MMBufferLightShadows)]],
                              constant ProbeVolumes &probeVolumes [[buffer(MMBufferProbeVolumes)]],
                              device const float4 *probes [[buffer(MMBufferProbes)]],
+                             device const uint *clusters [[buffer(MMBufferClusters)]],
                              depth2d<float> lightShadowAtlas [[texture(MMTextureLightShadows)]],
                              sampler materialSampler [[sampler(MMSamplerMaterial)]],
                              sampler shadowSampler [[sampler(MMSamplerShadow)]],
@@ -712,7 +750,7 @@ fragment float4 fragment_pbr_traced(MeshVertexOut in [[stage_in]],
     if (m.water > 0.0) m.waterDepth = waterDepthAt(in, pass, frame, sceneDepth);
 #endif
     return shadePixel(in, m, pass, frame, lights, cookies, lightShadows, lightShadowAtlas, shadowSampler, sunLight, irradianceMap, prefilteredMap, brdfLUT,
-                      ambientOcclusion, linearSampler, probeVolumes, probes);
+                      ambientOcclusion, linearSampler, probeVolumes, probes, clusters);
 }
 
 // The same, for materials with holes cut by the alpha channel (leaves, fences).
@@ -743,6 +781,7 @@ fragment float4 fragment_pbr_masked_traced(MeshVertexOut in [[stage_in]],
                                     constant LightShadowViews &lightShadows [[buffer(MMBufferLightShadows)]],
                                     constant ProbeVolumes &probeVolumes [[buffer(MMBufferProbeVolumes)]],
                                     device const float4 *probes [[buffer(MMBufferProbes)]],
+                                    device const uint *clusters [[buffer(MMBufferClusters)]],
                                     depth2d<float> lightShadowAtlas [[texture(MMTextureLightShadows)]],
                                     sampler materialSampler [[sampler(MMSamplerMaterial)]],
                                     sampler shadowSampler [[sampler(MMSamplerShadow)]],
@@ -786,7 +825,7 @@ fragment float4 fragment_pbr_masked_traced(MeshVertexOut in [[stage_in]],
     }
 #endif
     return shadePixel(in, m, pass, frame, lights, cookies, lightShadows, lightShadowAtlas, shadowSampler, sunLight, irradianceMap, prefilteredMap, brdfLUT,
-                      ambientOcclusion, linearSampler, probeVolumes, probes);
+                      ambientOcclusion, linearSampler, probeVolumes, probes, clusters);
 }
 #endif
 

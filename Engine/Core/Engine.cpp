@@ -603,7 +603,16 @@ bool Engine::writeImage(const std::string& path, int width, int height) {
 // ---------------------------------------------------------------- developer tools
 
 void Engine::handleDeveloperKeys() {
-    if (input.wasPressed(Key::F1)) {
+    // A phone and a tablet have no keys: three fingers landing together do what F1 does. Three
+    // at once is something a game does not ask for, and nothing happens on the way to it (the
+    // first two fingers are the game's, as always).
+    bool threeFingers = false;
+    if (input.isTouchScreen || input.hasTouched()) {
+        int landed = 0;
+        for (const Input::Touch& touch : input.touches()) landed += touch.hasBegun ? 1 : 0;
+        threeFingers = landed >= 3 && int(input.touches().size()) >= 3;
+    }
+    if (input.wasPressed(Key::F1) || threeFingers) {
         showsStatistics = !showsStatistics;
         profiler.isEnabled = showsStatistics;           // the overlay shows where the time goes, too
     }

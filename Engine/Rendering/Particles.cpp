@@ -92,6 +92,7 @@ const EffectValue kValues[] = {
     NUMBER(inheritVelocity, true), NUMBER(ratePerMeter, true), VECTOR(drift, 3, true), NUMBER(radial, true), NUMBER(orbital, true),
     NUMBER(buoyancy, true), NUMBER(turbulenceSpeed, true), NUMBER(friction, true), NUMBER(lifetimeLoss, true), NUMBER(sheetFps, true),
     NUMBER(softness, true), NUMBER(lit, true),
+    NUMBER(trailSeconds, true), NUMBER(trailWidth, true), NUMBER(trailTaper, true), NUMBER(trailFade, true),
 };
 #undef NUMBER
 #undef VECTOR
@@ -124,6 +125,9 @@ const EffectFlag kFlags[] = {
     {"turbulenceOctaves", [](const ParticleEmitter& e) { return float(e.turbulenceOctaves); }, [](ParticleEmitter& e, float v) { e.turbulenceOctaves = std::clamp(int(v), 1, 3); }, true},
     {"diesOnHit", [](const ParticleEmitter& e) { return e.diesOnHit ? 1.0f : 0.0f; }, [](ParticleEmitter& e, float v) { e.diesOnHit = v != 0; }, true},
     {"randomFrame", [](const ParticleEmitter& e) { return e.randomFrame ? 1.0f : 0.0f; }, [](ParticleEmitter& e, float v) { e.randomFrame = v != 0; }, true},
+    {"onGPU", [](const ParticleEmitter& e) { return e.onGPU ? 1.0f : 0.0f; }, [](ParticleEmitter& e, float v) { e.onGPU = v != 0; }, true},
+    {"trailPoints", [](const ParticleEmitter& e) { return float(e.trailPoints); }, [](ParticleEmitter& e, float v) { e.trailPoints = v <= 0 ? 0 : std::clamp(int(v), 2, 16); }, true},
+    {"trailPicture", [](const ParticleEmitter& e) { return e.trailPicture ? 1.0f : 0.0f; }, [](ParticleEmitter& e, float v) { e.trailPicture = v != 0; }, true},
     // After `stretch`: a file from before render modes had a streak whenever stretch was above zero.
     {"renderMode", [](const ParticleEmitter& e) { return float(int(e.renderMode)); }, [](ParticleEmitter& e, float v) { e.renderMode = ParticleEmitter::RenderMode(std::clamp(int(v), 0, 3)); }, true},
 };
@@ -335,6 +339,59 @@ void bornAt(ParticleEmitter& emitter, Vec3 axis, Vec3& position, Vec3& direction
     }
 }
 
+}  // namespace
+
+ParticleBirths particleBirths(ParticleEmitter& emitter, Vec3 origin, float dt, bool anyAlive) {
+    emitter.age += dt;
+    bool isOver = emitter.duration > 0 && emitter.age >= emitter.startDelay + emitter.duration;
+    if (isOver && emitter.loops && !anyAlive && emitter.pendingBurst == 0) {
+        emitter.age = emitter.startDelay;
+        emitter.burstTimer = 0;
+        emitter.pendingBurst += emitter.burstAtStart;
+        isOver = false;
+    }
+    const bool isWaiting = emitter.age < emitter.startDelay;
+    if (emitter.burstEvery > 0 && emitter.isEmitting && !isOver && !isWaiting) {
+        emitter.burstTimer += dt;
+        while (emitter.burstTimer >= emitter.burstEvery) {
+            emitter.burstTimer -= emitter.burstEvery;
+            emitter.pendingBurst += emitter.burstCount;
+        }
+    }
+
+    ParticleBirths births;
+    births.knowsWhereItWas = emitter.hasLastOrigin;
+    births.from = emitter.hasLastOrigin ? emitter.lastOrigin : origin;
+    births.moved = emitter.hasLastOrigin ? origin - emitter.lastOrigin : Vec3{0, 0, 0};
+    float movedBy = simd::length(births.moved);
+    if (movedBy > 25.0f) {                          // put somewhere else, not moved there: nothing along the way
+        births.moved = Vec3{0, 0, 0};
+        births.from = origin;
+        movedBy = 0;
+    }
+    births.velocity = dt > 0 ? births.moved / dt : Vec3{0, 0, 0};
+
+    births.count = emitter.pendingBurst;
+    emitter.pendingBurst = 0;
+    if (emitter.isEmitting && !isOver && !isWaiting) {
+        emitter.spawnAccumulator += emitter.rate * dt;
+        int whole = int(emitter.spawnAccumulator);
+        emitter.spawnAccumulator -= float(whole);
+        births.count += whole;
+        if (emitter.ratePerMeter > 0) {
+            emitter.distanceAccumulator += movedBy * emitter.ratePerMeter;
+            int trail = int(emitter.distanceAccumulator);
+            emitter.distanceAccumulator -= float(trail);
+            births.count += trail;
+        }
+    }
+    emitter.lastOrigin = origin;
+    emitter.hasLastOrigin = true;
+    return births;
+}
+
+namespace {
+
 /// One emitter, one step of `dt` seconds. `world` is its entity's matrix now; everything here is
 /// in world space unless the system lives in its entity's.
 void stepEmitter(ParticleEmitter& emitter, const Mat4& world, float dt, const std::vector<Obstacle>& obstacles, Vec3 wind, float gustiness,
@@ -353,22 +410,8 @@ void stepEmitter(ParticleEmitter& emitter, const Mat4& world, float dt, const st
     const Vec3 orbitAxis = isLocal ? axis : safeNormalize(rotate(rotation, axis));
     const Vec3 center = isLocal ? Vec3{0, 0, 0} : origin;
 
-    emitter.age += dt;
-    bool isOver = emitter.duration > 0 && emitter.age >= emitter.startDelay + emitter.duration;
-    if (isOver && emitter.loops && emitter.particles.empty() && emitter.pendingBurst == 0) {
-        emitter.age = emitter.startDelay;
-        emitter.burstTimer = 0;
-        emitter.pendingBurst += emitter.burstAtStart;
-        isOver = false;
-    }
-    const bool isWaiting = emitter.age < emitter.startDelay;
-    if (emitter.burstEvery > 0 && emitter.isEmitting && !isOver && !isWaiting) {
-        emitter.burstTimer += dt;
-        while (emitter.burstTimer >= emitter.burstEvery) {
-            emitter.burstTimer -= emitter.burstEvery;
-            emitter.pendingBurst += emitter.burstCount;
-        }
-    }
+    // Its clock, and how many are born this step: the same for both simulations.
+    const ParticleBirths births = particleBirths(emitter, origin, dt, !emitter.particles.empty());
 
     // ---- the living: aged, pushed, moved; the dead dropped by swapping with the last.
     for (size_t i = 0; i < emitter.particles.size();) {
@@ -421,26 +464,10 @@ void stepEmitter(ParticleEmitter& emitter, const Mat4& world, float dt, const st
         i++;
     }
 
-    // ---- the newborn. The accumulators carry fractions of a particle from step to step.
-    Vec3 moved = emitter.hasLastOrigin ? origin - emitter.lastOrigin : Vec3{0, 0, 0};
-    float movedBy = simd::length(moved);
-    bool jumped = movedBy > 25.0f;                  // put somewhere else, not moved there: nothing along the way
-    if (jumped) moved = Vec3{0, 0, 0}, movedBy = 0;
-    Vec3 emitterVelocity = dt > 0 ? moved / dt : Vec3{0, 0, 0};
-    int toSpawn = emitter.pendingBurst;
-    emitter.pendingBurst = 0;
-    if (emitter.isEmitting && !isOver && !isWaiting) {
-        emitter.spawnAccumulator += emitter.rate * dt;
-        int whole = int(emitter.spawnAccumulator);
-        emitter.spawnAccumulator -= float(whole);
-        toSpawn += whole;
-        if (emitter.ratePerMeter > 0) {
-            emitter.distanceAccumulator += movedBy * emitter.ratePerMeter;
-            int trail = int(emitter.distanceAccumulator);
-            emitter.distanceAccumulator -= float(trail);
-            toSpawn += trail;
-        }
-    }
+    // ---- the newborn, where the clock above says they are born.
+    const int toSpawn = births.count;
+    const Vec3 moved = births.moved;
+    const Vec3 emitterVelocity = births.velocity;
     for (int i = 0; i < toSpawn && int(emitter.particles.size()) < emitter.maxParticles; i++) {
         Particle particle;
         Vec3 offset, direction;
@@ -449,12 +476,12 @@ void stepEmitter(ParticleEmitter& emitter, const Mat4& world, float dt, const st
         // Spread along the way the emitter came this step, each as old as it would be had it
         // been born there: a moving emitter leaves a line, not a clump every frame.
         float along = toSpawn > 1 ? (float(i) + emitter.random.range(0.0f, 1.0f)) / float(toSpawn) : 1.0f;
-        float early = isLocal || !emitter.hasLastOrigin ? 0.0f : (1.0f - along) * dt;
+        float early = isLocal || !births.knowsWhereItWas ? 0.0f : (1.0f - along) * dt;
         if (isLocal) {
             particle.position = offset;
             particle.velocity = direction * speed;
         } else {
-            Vec3 base = emitter.hasLastOrigin ? emitter.lastOrigin + moved * along : origin;
+            Vec3 base = births.knowsWhereItWas ? births.from + moved * along : origin;
             particle.position = base + transformDirection(world, offset);
             particle.velocity = safeNormalize(transformDirection(world, direction)) * speed + emitterVelocity * emitter.inheritVelocity;
         }
@@ -470,8 +497,6 @@ void stepEmitter(ParticleEmitter& emitter, const Mat4& world, float dt, const st
         if (emitter.randomFrame) particle.frame = std::floor(emitter.random.range(0.0f, float(std::max(emitter.sheetColumns * emitter.sheetRows, 1))));
         emitter.particles.push_back(particle);
     }
-    emitter.lastOrigin = origin;
-    emitter.hasLastOrigin = true;
 }
 
 }  // namespace
@@ -480,10 +505,15 @@ void updateParticles(Scene& scene, float dt, Vec3 wind, float gustiness, double 
     // What particles bounce off: read once, only if some emitter asks.
     std::vector<Obstacle> obstacles;
     bool wantsObstacles = false;
-    scene.each<ParticleEmitter>([&](Entity, ParticleEmitter& emitter) { wantsObstacles |= emitter.collides; });
+    scene.each<ParticleEmitter>([&](Entity, ParticleEmitter& emitter) { wantsObstacles |= emitter.collides && !emitter.onGPU; });
     if (wantsObstacles) obstacles = obstaclesOf(scene);
     scene.each<ParticleEmitter, Transform>([&](Entity entity, ParticleEmitter& emitter, Transform& transform) {
         if (!transform.isActiveInHierarchy) return;
+        // On the GPU it is the renderer that steps it, in its own kernels (Rendering/ParticlesGPU.hpp).
+        if (emitter.onGPU) {
+            emitter.particles.clear();
+            return;
+        }
         if (!emitter.isSimulated) {
             emitter.particles.clear();
             emitter.spawnAccumulator = 0;

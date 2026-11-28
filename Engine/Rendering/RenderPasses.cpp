@@ -72,7 +72,21 @@ void Renderer::bindMaterial(MTL::RenderCommandEncoder* encoder, const Material& 
 }
 
 MTL::RenderCommandEncoder* Renderer::encoderFor(MTL::CommandBuffer* commandBuffer, MTL::RenderPassDescriptor* pass, const char* name) {
+    if (inPassCopy_) {
+        // The frame debugger copying a pass's result: not a pass of the frame, so it is neither
+        // timed nor listed (and noticing it here would have it copy itself, without end).
+        MTL::RenderCommandEncoder* copying = commandBuffer->renderCommandEncoder(pass);
+        copying->setLabel(label(name));
+        return copying;
+    }
     if (gpuTimer_) gpuTimer_->time(pass, name);
+    // Every pass of the engine is made here, which is where a kept frame notices them. The one
+    // before is copied first: its result cannot be read while it is still being drawn.
+    if (frames.isCapturing()) frames.beginPass(commandBuffer, name, pass, stats);
+    // And what each pass draws is counted, every frame: the pass before is closed, this one opened.
+    closeTally();
+    if (tallies_.size() < 256) tallies_.push_back(PassTally{name, 0, 0, 0});
+    talliedAt_ = stats;
     MTL::RenderCommandEncoder* encoder = commandBuffer->renderCommandEncoder(pass);
     encoder->setLabel(label(name));
     return encoder;
@@ -665,6 +679,7 @@ void Renderer::renderScene(MTL::CommandBuffer* commandBuffer, Scene& scene, cons
     encoder->setFragmentBuffer(passUniforms.buffer, passUniforms.offset, gpu::MMBufferPass);
     encoder->setFragmentBuffer(frameUniforms.buffer, frameUniforms.offset, gpu::MMBufferFrame);
     encoder->setFragmentBuffer(lights.buffer, lights.offset, gpu::MMBufferLights);
+    encoder->setFragmentBuffer(lightClusterBuffer_.buffer, lightClusterBuffer_.offset, gpu::MMBufferClusters);    // the lights of each cluster
     encoder->setFragmentTexture(shadowMap_.get(), gpu::MMTextureShadowMap);
     encoder->setFragmentTexture(rainMapDrawn_ ? rainMap_.get() : nullptr, gpu::MMTextureRainMap);
     encoder->setFragmentTexture(cookies_.get(), gpu::MMTextureLightCookies);
@@ -823,8 +838,9 @@ void Renderer::drawParticles(MTL::RenderCommandEncoder* encoder, Scene& scene, c
     // Soft particles read how far the opaque scene is: asked for next frame if some emitter wants it.
     const bool hasDepth = wantsDepth() && prepassDepth_;
     bool wantsSoftness = false;
-    scene.each<ParticleEmitter, Transform>([&](Entity, ParticleEmitter& emitter, Transform& transform) {
-        if (emitter.particles.empty() || !transform.isActiveInHierarchy) return;
+    scene.each<ParticleEmitter, Transform>([&](Entity entity, ParticleEmitter& emitter, Transform& transform) {
+        if (!transform.isActiveInHierarchy) return;
+        if (emitter.particles.empty() && !emitter.onGPU) return;
         wantsSoftness |= emitter.softness > 0;
         // Its picture, read once.
         MTL::Texture* picture = nullptr;
@@ -840,6 +856,13 @@ void Renderer::drawParticles(MTL::RenderCommandEncoder* encoder, Scene& scene, c
         const float mode = float(int(emitter.renderMode));
         const Vec4 shading{saturate(emitter.lit), hasDepth ? std::max(emitter.softness, 0.0f) : 0.0f, mode, emitter.isRing ? 1.0f : 0.0f};
         instances.clear();
+        if (emitter.onGPU) {
+            // The GPU has them, and has counted them: nothing of them comes back here.
+            if (const GpuParticles::State* state = gpuParticles_.find(entity)) {
+                drawGpuParticles(encoder, emitter, *state, transform.world, picture, shading);
+            }
+            return;
+        }
         for (const Particle& particle : emitter.particles) {
             float t = saturate(particle.age / particle.lifetime);
             float size = particleSize(emitter, t) * particle.sizeScale;
@@ -882,6 +905,60 @@ void Renderer::drawParticles(MTL::RenderCommandEncoder* encoder, Scene& scene, c
         stats.drawCalls++;
     });
     particlesWantDepth_ = wantsSoftness;
+}
+
+void Renderer::drawGpuParticles(MTL::RenderCommandEncoder* encoder, const ParticleEmitter& emitter, const GpuParticles::State& state,
+                               const Mat4& world, MTL::Texture* picture, Vec4 shading) {
+    // How they look over their lives: the kernels keep only where each is and how old, and the
+    // vertex function works the rest out from these (the same two curves the processor uses).
+    gpu::ParticleDrawUniforms look{};
+    look.world = world;
+    look.colorStart = emitter.colorStart;
+    look.colorMiddle = emitter.colorMiddle;
+    look.colorEnd = emitter.colorEnd;
+    look.sizes = Vec4{emitter.sizeStart, emitter.sizeMiddle, emitter.sizeEnd, emitter.hasMiddle ? 1.0f : 0.0f};
+    look.sheet = Vec4{picture ? float(std::max(emitter.sheetColumns, 1)) : 0.0f, float(std::max(emitter.sheetRows, 1)),
+                      std::max(emitter.sheetFps, 0.0f), emitter.middleAt};
+    look.shading = shading;
+    const bool isStretched = emitter.renderMode == ParticleEmitter::RenderMode::Stretched;
+    look.look = Vec4{isStretched ? std::max(emitter.stretch, 0.001f) : 0.0f,
+                     emitter.space == ParticleEmitter::Space::Local ? 1.0f : 0.0f, float(state.trailPoints),
+                     emitter.trailPicture ? 1.0f : 0.0f};
+    look.trailLook = Vec4{std::max(emitter.trailWidth, 0.0f), std::clamp(emitter.trailTaper, 0.0f, 1.0f),
+                          std::clamp(emitter.trailFade, 0.0f, 1.0f), 0};
+
+    PipelineDescription description;
+    description.vertexFunction = "vertex_particle_gpu";
+    description.fragmentFunction = "fragment_particle";
+    description.colorFormat = kSceneFormat;
+    description.depthFormat = kDepthFormat;
+    description.sampleCount = targetSamples_;
+    description.blend = emitter.isAdditive ? BlendMode::Additive : BlendMode::AlphaBlend;
+    MTL::RenderPipelineState* pipeline = shaders_.pipeline(description);
+    if (!pipeline) return;
+
+    FrameAllocator::Allocation uniforms = allocator().copy(look);
+    encoder->setCullMode(MTL::CullModeNone);
+    encoder->setVertexBuffer(state.particles.get(), 0, gpu::MMBufferInstances);
+    encoder->setVertexBuffer(state.living.get(), 0, gpu::MMBufferParticleList);
+    encoder->setVertexBuffer(uniforms.buffer, uniforms.offset, gpu::MMBufferParticleLook);
+    encoder->setVertexBuffer(state.trails.get(), 0, gpu::MMBufferParticleTrails);
+    encoder->setFragmentTexture(picture ? picture : white_->handle(), 0);
+    encoder->setFragmentSamplerState(device_.linearClampSampler(), gpu::MMSamplerLinearClamp);
+    // How many there are is in the buffer the kernels wrote, so the processor never asks.
+    encoder->setRenderPipelineState(pipeline);
+    encoder->drawPrimitives(MTL::PrimitiveTypeTriangleStrip, state.drawArguments.get(), NS::UInteger(0));
+    stats.drawCalls++;
+
+    // The ribbon behind each, if it keeps one: the same picture and blending, its own vertices.
+    if (state.trailPoints > 1) {
+        description.vertexFunction = "vertex_particle_trail";
+        MTL::RenderPipelineState* ribbons = shaders_.pipeline(description);
+        if (!ribbons) return;
+        encoder->setRenderPipelineState(ribbons);
+        encoder->drawPrimitives(MTL::PrimitiveTypeTriangleStrip, state.drawArguments.get(), NS::UInteger(sizeof(uint32_t) * 4));
+        stats.drawCalls++;
+    }
 }
 
 void Renderer::drawDebugLines(MTL::RenderCommandEncoder* encoder) {
@@ -1289,6 +1366,41 @@ void Renderer::drawFullscreen(MTL::CommandBuffer* commandBuffer, MTL::Texture* t
     encoder->drawPrimitives(MTL::PrimitiveTypeTriangle, NS::UInteger(0), NS::UInteger(3));
     encoder->endEncoding();
     stats.passes++;
+}
+
+/// What the pass being counted drew: the difference between what had been drawn when it began
+/// and what has been drawn now. Called as the next pass begins, and at the end of the frame.
+void Renderer::closeTally() {
+    if (tallies_.empty()) return;
+    PassTally& tally = tallies_.back();
+    tally.draws = std::max(stats.total() - talliedAt_.total(), 0);
+    tally.instances = std::max(stats.instances - talliedAt_.instances, 0);
+    tally.triangles = std::max(stats.triangles - talliedAt_.triangles, 0);
+}
+
+/// A pass's result as a picture of its own: bright colors brought into range, a depth map as
+/// light and dark, one channel as grey, a slice of an array by itself (Shaders/Debug.metal).
+void Renderer::copyPassPicture(MTL::CommandBuffer* commandBuffer, const FrameDebugger::Pass& pass, MTL::Texture* from) {
+    if (!pass.picture || !from) return;
+    gpu::ShowUniforms show{};
+    const char* fragmentFunction = "fragment_show_color";
+    switch (pass.kind) {
+        case FrameDebugger::Kind::Grey: show.look = Vec4{1, 0, 0, 0}; break;
+        case FrameDebugger::Kind::Normal: show.look = Vec4{2, 0, 0, 0}; break;
+        case FrameDebugger::Kind::Depth: fragmentFunction = "fragment_show_depth"; break;
+        case FrameDebugger::Kind::DepthArray:
+            fragmentFunction = "fragment_show_depth_slice";
+            show.look = Vec4{0, float(pass.slice), 0, 0};
+            break;
+        default: break;
+    }
+    // (Its own pass, which the statistics do not count: it is the debugger's, not the frame's.)
+    const RenderStats before = stats;
+    inPassCopy_ = true;
+    drawFullscreen(commandBuffer, pass.picture.get(), fragmentFunction, BlendMode::Opaque, false, &show, sizeof(show), from,
+                   nullptr, device_.linearClampSampler());
+    inPassCopy_ = false;
+    stats = before;
 }
 
 }  // namespace molten

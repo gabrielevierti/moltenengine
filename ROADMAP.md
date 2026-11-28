@@ -22,7 +22,7 @@ when a game needs it.
 - [~] Hardware ray tracing: sun shadows, reflections, one bounce of light; what is seen and what casts shadows chosen apart (1.3) — [ ] denoiser, point and spot light shadows traced
 - [~] Sky and clouds, height fog with shafts of light
 - [~] FFT ocean with foam, floating
-- [~] CPU particles made of modules, streaks (rain) — [ ] on the GPU
+- [x] Particles made of modules, streaks (rain), and on the GPU for hundreds of thousands of them (1.3)
 - [~] LOD Groups: a near and a far model — [ ] more levels, made automatically, cross-fading
 - [x] Quality levels and render scale
 
@@ -100,7 +100,7 @@ What the Driving game needs now: it runs at 30–40 fps in the editor with 1000 
 reach the App Store.
 - [x] **CPU profiler**: time per part of the frame and per kind of component, five seconds of history, a frame held to
       look at (Window > Profiler); the slowest parts in the F1 overlay of a running game
-- [~] **GPU profiler**: the GPU's time per frame and per render pass (Metal counters, Profiler > Frame) — [ ] draw calls and triangles per pass
+- [x] **GPU profiler**: the GPU's time per frame and per render pass (Metal counters, Profiler > Frame), with the draws and the triangles of each (1.3)
 - [x] **GPU instancing**: runs of the same mesh and material are drawn as one instanced draw (it was there already)
 - [~] **Precompiled shaders**: the build compiles them (target `molten-shaders`, Tools/compile_shaders.sh) when the Metal
       compiler is installed; a mistake stops there, not as a magenta screen; the engine loads them when no source is newer.
@@ -110,8 +110,8 @@ reach the App Store.
 - [x] **Dynamic resolution**: the scene drawn smaller while the GPU is behind the target frame rate, larger again when it is not
 - [x] **Signing and stores**: from the Build window, an iPhone game archived and sent to App Store Connect (TestFlight, then
       review); a Mac game signed with the Developer ID and notarized. [ ] The Mac App Store
-- [~] **Development and release builds**: a Mac export marked Development turns on F1 (statistics and the profiler) and the
-      other developer keys. [ ] The same for iPhone
+- [x] **Development and release builds**: a Mac export marked Development turns on F1 (statistics and the profiler) and the
+      other developer keys; an iPhone build marked the same shows them when three fingers land on the screen (1.3)
 - [x] **Save games**: `SaveGame` with numbers, words and positions by name; slots as files beside the preferences
 - [x] **Game controllers**: on the Mac through GLFW, on iPhone and iPad through the Game Controller framework, mapped to the
       same input actions as keys and touch
@@ -146,12 +146,12 @@ reach the App Store.
       [ ] Overrides on a placed copy, edited in the Inspector
 - [~] [x] **Light probes** (1.3: Light Probe Volumes, baked on the processor: the sky each place sees and the light bounced to it) — [ ] **reflection probes**: what shiny things mirror indoors, for scenes and devices without ray tracing
 - [~] **Baked lighting** for static scenes: [x] into probes (1.3) — [ ] into lightmaps, for sharp baked shadows
-- [ ] **Clustered lights**: many point and spot lights at once
+- [x] **Clustered lights**: many point and spot lights at once (up to 1024: the view cut into tiles and slices, each pixel adds up only the lights of its cluster)
 - [x] **Decals**: skid marks, puddles, dirt, without extra meshes
 - [x] **Depth of field, motion blur, colour grading (LUT), auto exposure**
 - [x] **Day and night**: the sky follows the sun by itself, warms at dawn and dusk, a moon at night; sky and fog follow (the Day and Night component was taken out in 1.2: turning the sun is a script's)
 - [x] **Physical sky** (scattering in the shader), stars at night
-- [ ] **Particles on the GPU**: many more, with textures, trails and collisions
+- [x] **Particles on the GPU**: many more (up to a million an emitter, kept and moved in compute kernels, drawn with the count the GPU itself worked out), with textures, trails and collisions
 - [ ] **Ray tracing denoiser**; shadows of point and spot lights traced
 - [x] **Shader Graph** (1.3): shaders drawn as nodes (`.shadergraph`, Window > Shader Graph), made into surface shaders by the engine, beside the hand-written ones
 - [x] **Water**: refraction and depth colour, shores
@@ -169,7 +169,7 @@ reach the App Store.
 - [x] **Localization**: texts in a table per language (`Assets/Localization/it.txt`), chosen in the game or by the system's language
 - [x] **Git in the editor**: changed files and how, commit, history, pull and push (Window > Source Control)
 - [ ] Scenes written to merge well (parents by name, not by number)
-- [ ] **Frame debugger**: the passes of one frame, each one's result, step by step
+- [x] **Frame debugger**: the passes of one frame, each one's result, step by step (Window > Frame Debugger: Capture a Frame keeps the next one)
 - [x] **Keyboard shortcut editor**, editor themes (Edit > Preferences)
 - [x] **Messages between scripts**: `world.send("doorOpened")`, heard by components (onMessage), by code that listens, by visual scripts (On Message, Send Message)
 - [x] **Waiting**: `world.after`, `every`, `when`, and coroutines (`co_await world.seconds(2)`); Wait and Wait Until nodes

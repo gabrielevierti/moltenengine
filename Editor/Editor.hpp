@@ -32,6 +32,8 @@ void drawAssetViewer(EditorContext& editor);
 void registerRenderingPanel(EditorContext& editor);
 void registerConsolePanel(EditorContext& editor);
 void registerProfilerPanel(EditorContext& editor);
+/// The frame debugger: one frame of the renderer kept pass by pass, with the picture each left.
+void registerFrameDebuggerPanel(EditorContext& editor);
 void registerAnimationPanel(EditorContext& editor);
 void registerSequencePanel(EditorContext& editor);
 void registerShaderGraphPanel(EditorContext& editor);

@@ -107,6 +107,7 @@ GameQuality GameQuality::preset(Level level) {
             q.motionBlur = false;
             q.cloudSteps = 24, q.cloudResolution = 0.4f;
             q.detailDistance = 0.7f;
+            q.gpuParticleShare = 0.25f;
             break;
         case Level::Medium:
             q.renderScale = 0.9f;
@@ -117,6 +118,7 @@ GameQuality GameQuality::preset(Level level) {
             q.lightShafts = 12;
             q.cloudSteps = 32, q.cloudResolution = 0.45f;
             q.detailDistance = 0.85f;
+            q.gpuParticleShare = 0.5f;
             break;
         case Level::High: break;
         case Level::Ultra:
@@ -156,7 +158,7 @@ void GameQuality::copyGroup(Group group, const GameQuality& from) {
             motionBlur = from.motionBlur, depthOfField = from.depthOfField;
             break;
         case Group::Sky: volumetricClouds = from.volumetricClouds, cloudSteps = from.cloudSteps, cloudResolution = from.cloudResolution; break;
-        case Group::Detail: detailDistance = from.detailDistance, lightProbes = from.lightProbes; break;
+        case Group::Detail: detailDistance = from.detailDistance, lightProbes = from.lightProbes, gpuParticleShare = from.gpuParticleShare; break;
     }
 }
 
@@ -219,7 +221,8 @@ std::string GameQuality::summaryOf(Group group) const {
             else std::snprintf(text, sizeof(text), "Clouds with depth: %d steps at %.0f%% of the size", cloudSteps, std::max(cloudResolution, 0.35f) * 100.0f);
             break;
         case Group::Detail:
-            std::snprintf(text, sizeof(text), "Lasts %.0f%% as far%s", detailDistance * 100.0f, lightProbes ? "; baked light probes" : "; no light probes");
+            std::snprintf(text, sizeof(text), "Lasts %.0f%% as far%s; %.0f%% of the particles on the GPU", detailDistance * 100.0f,
+                          lightProbes ? "; baked light probes" : "; no light probes", std::clamp(gpuParticleShare, 0.0f, 1.0f) * 100.0f);
             break;
     }
     return text;
@@ -291,7 +294,8 @@ std::vector<std::string> GameQuality::toLines() const {
             number("reflectionRoughness", reflectionRoughness), flag("ambientOcclusion", ambientOcclusion), flag("bloom", bloom),
             number("lightShafts", lightShafts), flag("lightsInAir", lightsInAir), flag("motionBlur", motionBlur),
             flag("depthOfField", depthOfField), flag("volumetricClouds", volumetricClouds), number("cloudSteps", cloudSteps),
-            number("cloudResolution", cloudResolution), number("detailDistance", detailDistance), flag("lightProbes", lightProbes)};
+            number("cloudResolution", cloudResolution), number("detailDistance", detailDistance), flag("lightProbes", lightProbes),
+            number("gpuParticleShare", gpuParticleShare)};
 }
 
 bool GameQuality::readLine(const std::vector<std::string>& words) {
@@ -341,6 +345,7 @@ bool GameQuality::readLine(const std::vector<std::string>& words) {
     else if (key == "cloudSteps") cloudSteps = int(n);
     else if (key == "cloudResolution") cloudResolution = n;
     else if (key == "detailDistance") detailDistance = n;
+    else if (key == "gpuParticleShare") gpuParticleShare = n;
     else if (key == "lightProbes") lightProbes = on;
     else return false;                  // from a newer engine: skipped
     return true;
