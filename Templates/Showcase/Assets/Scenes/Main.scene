@@ -1,0 +1,3999 @@
+molten-scene 1
+settings
+  skyZenith 0.05 0.16 0.46
+  skyHorizon 0.62 0.68 0.76
+  skyGround 0.13 0.13 0.14
+  skyIntensity 1
+  environmentIntensity 1
+  shadows 1 130
+  rayTracedShadows 1 4
+  rayTracedLighting 1 4 1 1 1
+  ambientOcclusion 1 0.7 1
+  bloom 1 0.09 1
+  exposure 1
+  toneMapper 0
+  vignette 0.22
+  clouds 0.42 1
+  volumetrics 1 12
+  fog 0.72 0.76 0.82 0.0011
+  fogShape 0.02 4
+  wind 3 0 1.2 0.4
+entity "Sun"
+  transform 0 40 0 -0.111351 0.888497 0.305934 0.323386 1 1 1
+  light directional 1 0.9 0.78 5.2 10 0.35 0.52 1
+entity "Ground"
+  transform 0 -0.06 0 0 0 0 1 1000 1 1000
+  mesh "plane" -1 1 1 1 1 1 1
+  materialAsset "Materials/Grass.material"
+  collider box 500 0.5 500 0 -0.44 0 0
+entity "Hills"
+  transform 0 -2 0 0 0 0 1 1 1 1
+  mesh "Models/hills.obj" -1 1 1 1 1 0 1
+  materialAsset "Materials/Hills.material"
+entity "Plaza"
+  transform 0 0 0 0 0 0 1 250 1 250
+  mesh "plane" -1 1 1 1 1 0 1
+  materialAsset "Materials/Paving.material"
+entity "Trees"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Trunks"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/trees_trunks.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Bark.material"
+  parent 4
+entity "Leaves"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/trees_leaves.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Leaves.material"
+  parent 4
+entity "Stations"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Station 1"
+  transform 0 0 -52 0 0 0 1 1 1 1
+  parent 7
+entity "Materials Pad"
+  transform 0 0.0125 -52 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 2"
+  transform 36.77 0 -36.77 0 0 0 1 1 1 1
+  parent 7
+entity "Shaders Pad"
+  transform 36.77 0.0125 -36.77 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 3"
+  transform 52 0 -0 0 0 0 1 1 1 1
+  parent 7
+entity "Lights Pad"
+  transform 52 0.0125 -0 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 4"
+  transform 36.77 0 36.77 0 0 0 1 1 1 1
+  parent 7
+entity "Effects Pad"
+  transform 36.77 0.0125 36.77 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 5"
+  transform 0 0 52 0 0 0 1 1 1 1
+  parent 7
+entity "Physics Pad"
+  transform 0 0.0125 52 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 6"
+  transform -36.77 0 36.77 0 0 0 1 1 1 1
+  parent 7
+entity "Jumps Pad"
+  transform -36.77 0.0125 36.77 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 7"
+  transform -52 0 0 0 0 0 1 1 1 1
+  parent 7
+entity "Water Pad"
+  transform -52 0.0125 0 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 8"
+  transform -36.77 0 -36.77 0 0 0 1 1 1 1
+  parent 7
+entity "Liquids Pad"
+  transform -36.77 0.0125 -36.77 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 9"
+  transform 48 0 -83.14 0 0 0 1 1 1 1
+  parent 7
+entity "Many Lights Pad"
+  transform 48 0.0125 -83.14 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 10"
+  transform 96 0 -0 0 0 0 1 1 1 1
+  parent 7
+entity "Trails Pad"
+  transform 96 0.0125 -0 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 11"
+  transform 48 0 83.14 0 0 0 1 1 1 1
+  parent 7
+entity "Springs Pad"
+  transform 48 0.0125 83.14 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 12"
+  transform -48 0 83.14 0 0 0 1 1 1 1
+  parent 7
+entity "Paths Pad"
+  transform -48 0.0125 83.14 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 13"
+  transform -96 0 0 0 0 0 1 1 1 1
+  parent 7
+entity "Guards Pad"
+  transform -96 0.0125 0 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Station 14"
+  transform -48 0 -83.14 0 0 0 1 1 1 1
+  parent 7
+entity "Marks Pad"
+  transform -48 0.0125 -83.14 0 0 0 1 30 0.025 30
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Station Pad.material"
+  parent 7
+entity "Centerpiece"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Basin"
+  transform 0 0.3 0 0 0 0 1 9 0.6 9
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 4.2 0.3 4.2 0 0 0 0
+  parent 36
+entity "Basin Water"
+  transform 0 0.58 0 0 0 0 1 8.2 0.04 8.2
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pool.material"
+  parent 36
+entity "Plinth"
+  transform 0 1.2 0 0 0 0 1 1.6 1.2 1.6
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  parent 36
+entity "Mirror Ball"
+  transform 0 3.3 0 0 0 0 1 3 3 3
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider sphere 1.5 0 0 0 0
+  parent 36
+entity "Fountain"
+  transform 0 4.85 0 0 0 0 1 1 1 1
+  parent 36
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 260
+  particleSet lifetimeMin 1.4
+  particleSet lifetimeMax 1.9
+  particleSet speedMin 5.5
+  particleSet speedMax 7
+  particleSet direction 0 1 0
+  particleSet spread 0.279253
+  particleSet spawnRadius 0.1
+  particleSet gravity 0 -9.8 0
+  particleSet drag 0.1
+  particleSet bounces 1
+  particleSet bounciness 0.15
+  particleSet floorHeight 0.6
+  particleSet isAdditive 0
+  particleSet colorStart 0.75 0.88 1 0.7
+  particleSet colorEnd 0.9 0.95 1 0
+  particleSet sizeStart 0.06
+  particleSet sizeEnd 0.12
+  particleSet maxParticles 900
+  particleSet windInfluence 0.3
+entity "Stars"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Star 1"
+  transform 11.4805 1.3 27.7164 0.45399 0 0 0.891007 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Star 2"
+  transform 27.7164 1.3 11.4805 0.419433 0.340973 -0.173735 0.823183 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Star 3"
+  transform 27.7164 1.3 -11.4805 0.32102 0.630037 -0.32102 0.630037 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Star 4"
+  transform 11.4805 1.3 -27.7164 0.173735 0.823183 -0.419433 0.340973 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Star 5"
+  transform -11.4805 1.3 -27.7164 2.77989e-17 0.891007 -0.45399 5.45584e-17 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Star 6"
+  transform -27.7164 1.3 -11.4805 -0.173735 0.823183 -0.419433 -0.340973 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Star 7"
+  transform -27.7164 1.3 11.4805 -0.32102 0.630037 -0.32102 -0.630037 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Star 8"
+  transform -11.4805 1.3 27.7164 -0.419433 0.340973 -0.173735 -0.823183 0.8 0.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Star.material"
+  parent 42
+  component "VisualScript"
+    field graph "Scripts/Star.graph"
+entity "Materials"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Step 1"
+  transform 0 0.225 -53 0 0 0 1 10.5 0.45 1.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 5.25 0.225 0.85 0 0 0 0
+  parent 51
+entity "Step 2"
+  transform 0 0.5 -54.7 0 0 0 1 10.5 1 1.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 5.25 0.5 0.85 0 0 0 0
+  parent 51
+entity "Step 3"
+  transform 0 0.775 -56.4 0 0 0 1 10.5 1.55 1.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 5.25 0.775 0.85 0 0 0 0
+  parent 51
+entity "Plastic 0"
+  transform -3.75 1 -53 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Plastic 0.material"
+  parent 51
+entity "Plastic 20"
+  transform -2.25 1 -53 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Plastic 20.material"
+  parent 51
+entity "Plastic 40"
+  transform -0.75 1 -53 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Plastic 40.material"
+  parent 51
+entity "Plastic 60"
+  transform 0.75 1 -53 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Plastic 60.material"
+  parent 51
+entity "Plastic 80"
+  transform 2.25 1 -53 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Plastic 80.material"
+  parent 51
+entity "Plastic 100"
+  transform 3.75 1 -53 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Plastic 100.material"
+  parent 51
+entity "Gold 0"
+  transform -3.75 1.55 -54.7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gold 0.material"
+  parent 51
+entity "Gold 20"
+  transform -2.25 1.55 -54.7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gold 20.material"
+  parent 51
+entity "Gold 40"
+  transform -0.75 1.55 -54.7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gold 40.material"
+  parent 51
+entity "Gold 60"
+  transform 0.75 1.55 -54.7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gold 60.material"
+  parent 51
+entity "Gold 80"
+  transform 2.25 1.55 -54.7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gold 80.material"
+  parent 51
+entity "Gold 100"
+  transform 3.75 1.55 -54.7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gold 100.material"
+  parent 51
+entity "Mirror Ball"
+  transform -3.75 2.1 -56.4 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  parent 51
+entity "Glass Ball"
+  transform -2.25 2.1 -56.4 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Glass.material"
+  parent 51
+entity "Glow Ball"
+  transform -0.75 2.1 -56.4 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Glow.material"
+  parent 51
+entity "Car Paint Ball"
+  transform 0.75 2.1 -56.4 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Car Paint.material"
+  parent 51
+entity "Lava Ball"
+  transform 2.25 2.1 -56.4 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Lava.material"
+  parent 51
+entity "Hologram Ball"
+  transform 3.75 2.1 -56.4 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hologram.material"
+  parent 51
+entity "Shaders"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Lava Rim"
+  transform 33.77 0.2 -36.77 0 0 0 1 12 0.4 12
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Basalt.material"
+  collider box 5.6 0.2 5.6 0 0 0 0
+  parent 73
+entity "Lava Lake"
+  transform 33.77 0.42 -36.77 0 0 0 1 10.6 0.04 10.6
+  mesh "cylinder" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lava Lake.material"
+  parent 73
+entity "Lava Glow"
+  transform 33.77 2.2 -36.77 0 0 0 1 1 1 1
+  light point 1 0.42 0.12 26 14 0.35 0.52 0
+  parent 73
+  component "Flicker"
+    field amount "0.25"
+    field speed "3"
+entity "Embers"
+  transform 33.77 0.5 -36.77 0 0 0 1 1 1 1
+  parent 73
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 40
+  particleSet lifetimeMin 1.5
+  particleSet lifetimeMax 3
+  particleSet speedMin 0.5
+  particleSet speedMax 1.5
+  particleSet direction 0 1 0
+  particleSet spread 0.523599
+  particleSet spawnRadius 4
+  particleSet gravity 0 0.8 0
+  particleSet drag 0.6
+  particleSet turbulence 0.9
+  particleSet turbulenceSize 1
+  particleSet windInfluence 0.6
+  particleSet colorStart 5 1.6 0.3 1
+  particleSet colorEnd 1.5 0.2 0.05 0
+  particleSet sizeStart 0.05
+  particleSet sizeEnd 0.01
+  particleSet maxParticles 200
+entity "Column"
+  transform 43.77 1.5 -34.77 0 0 0 1 1.2 3 1.2
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.6 1.5 0.6 0 0 0 0
+  parent 73
+entity "Hologram"
+  transform 43.77 4.4 -34.77 0 0 0 1 1.8 2.6 1.8
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hologram Statue.material"
+  parent 73
+  component "Spin"
+    field axis "0 1 0"
+    field degreesPerSecond "25"
+entity "Lights"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Hall Floor"
+  transform 53 0.03 -0 0 0 0 1 14 0.06 16
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hall Floor.material"
+  parent 80
+entity "Back Wall"
+  transform 60 3.2 -0 0 0 0 1 0.4 6.4 16.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hall Wall.material"
+  parent 80
+  collider box 0.2 3.2 8.4 0 0 0 0
+entity "Left Wall"
+  transform 53 3.2 -8.2 0 0 0 1 14.4 6.4 0.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hall Wall.material"
+  parent 80
+  collider box 7.2 3.2 0.2 0 0 0 0
+entity "Right Wall"
+  transform 53 3.2 8.2 0 0 0 1 14.4 6.4 0.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hall Wall.material"
+  parent 80
+  collider box 7.2 3.2 0.2 0 0 0 0
+entity "Roof"
+  transform 53 6.6 -0 0 0 0 1 14.8 0.4 17.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hall Wall.material"
+  parent 80
+  collider box 7.4 0.2 8.6 0 0 0 0
+entity "Lintel"
+  transform 46 5.6 -0 0 0 0 1 0.4 1.6 16.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Hall Wall.material"
+  parent 80
+  collider box 0.2 0.8 8.4 0 0 0 0
+entity "Statue Plinth"
+  transform 54.5 0.6 -0 0 0 0 1 1.6 1.2 1.6
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  parent 80
+  collider box 0.8 0.6 0.8 0 0 0 0
+entity "Statue"
+  transform 54.5 1.9 -0 0 0 0 1 1.5 1.5 1.5
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/White.material"
+  parent 80
+entity "Red Spot"
+  transform 51.5 5.9 -5 -0.0790454 -0.920492 -0.285379 0.254961 1 1 1
+  light spot 1 0.12 0.08 70 16 0.35 0.52 0
+  parent 80
+entity "Green Spot"
+  transform 58 5.9 -4.5 -0.0977393 0.901958 0.284865 0.309469 1 1 1
+  light spot 0.15 1 0.25 70 16 0.35 0.52 0
+  parent 80
+entity "Blue Spot"
+  transform 55 5.9 5.5 -0.307997 0.0431069 0.0139711 0.950308 1 1 1
+  light spot 0.2 0.35 1 70 16 0.35 0.52 0
+  parent 80
+entity "Neon Cyan"
+  transform 59.75 4.6 -0 0 0 0 1 0.1 0.12 12
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Neon Cyan.material"
+  parent 80
+entity "Neon Cyan Light"
+  transform 59.2 4.6 -0 0 0 0 1 1 1 1
+  light point 0.0294118 0.705882 0.941176 6 7 0.35 0.52 0
+  parent 80
+entity "Neon Magenta"
+  transform 59.75 3.6 -0 0 0 0 1 0.1 0.12 12
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Neon Magenta.material"
+  parent 80
+entity "Neon Magenta Light"
+  transform 59.2 3.6 -0 0 0 0 1 1 1 1
+  light point 0.882353 0.0588235 0.647059 6 7 0.35 0.52 0
+  parent 80
+entity "Neon Amber"
+  transform 59.75 2.6 -0 0 0 0 1 0.1 0.12 12
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Neon Amber.material"
+  parent 80
+entity "Neon Amber Light"
+  transform 59.2 2.6 -0 0 0 0 1 1 1 1
+  light point 1 0.470588 0.0588235 6 7 0.35 0.52 0
+  parent 80
+entity "Brazier"
+  transform 49.2 0.5 -5.6 0 0 0 1 0.9 1 0.9
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  parent 80
+  collider box 0.45 0.5 0.45 0 0 0 0
+entity "Brazier Fire"
+  transform 49.2 1.05 -5.6 0 0 0 1 1 1 1
+  parent 80
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 70
+  particleSet lifetimeMin 0.5
+  particleSet lifetimeMax 1.1
+  particleSet speedMin 0.8
+  particleSet speedMax 1.8
+  particleSet spread 0.244346
+  particleSet spawnRadius 0.18
+  particleSet gravity 0 1.2 0
+  particleSet drag 0.8
+  particleSet turbulence 0.7
+  particleSet turbulenceSize 0.5
+  particleSet hasMiddle 1
+  particleSet middleAt 0.35
+  particleSet colorStart 4 2.6 0.7 1
+  particleSet colorMiddle 3 0.9 0.12 0.9
+  particleSet colorEnd 0.4 0.08 0.02 0
+  particleSet sizeStart 0.16
+  particleSet sizeMiddle 0.34
+  particleSet sizeEnd 0.08
+  particleSet maxParticles 400
+entity "Brazier Light"
+  transform 49.2 1.9 -5.6 0 0 0 1 1 1 1
+  light point 1 0.55 0.2 12 9 0.35 0.52 0
+  parent 80
+  component "Flicker"
+    field amount "0.35"
+    field speed "9"
+entity "Brazier"
+  transform 49.2 0.5 5.6 0 0 0 1 0.9 1 0.9
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  parent 80
+  collider box 0.45 0.5 0.45 0 0 0 0
+entity "Brazier Fire"
+  transform 49.2 1.05 5.6 0 0 0 1 1 1 1
+  parent 80
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 70
+  particleSet lifetimeMin 0.5
+  particleSet lifetimeMax 1.1
+  particleSet speedMin 0.8
+  particleSet speedMax 1.8
+  particleSet spread 0.244346
+  particleSet spawnRadius 0.18
+  particleSet gravity 0 1.2 0
+  particleSet drag 0.8
+  particleSet turbulence 0.7
+  particleSet turbulenceSize 0.5
+  particleSet hasMiddle 1
+  particleSet middleAt 0.35
+  particleSet colorStart 4 2.6 0.7 1
+  particleSet colorMiddle 3 0.9 0.12 0.9
+  particleSet colorEnd 0.4 0.08 0.02 0
+  particleSet sizeStart 0.16
+  particleSet sizeMiddle 0.34
+  particleSet sizeEnd 0.08
+  particleSet maxParticles 400
+entity "Brazier Light"
+  transform 49.2 1.9 5.6 0 0 0 1 1 1 1
+  light point 1 0.55 0.2 12 9 0.35 0.52 0
+  parent 80
+  component "Flicker"
+    field amount "0.35"
+    field speed "9"
+entity "Effects"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Fire Pedestal"
+  transform 30.77 0.6 30.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Fire"
+  transform 30.77 1.3 30.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 70
+  particleSet lifetimeMin 0.5
+  particleSet lifetimeMax 1.1
+  particleSet speedMin 0.8
+  particleSet speedMax 1.8
+  particleSet spread 0.244346
+  particleSet spawnRadius 0.18
+  particleSet gravity 0 1.2 0
+  particleSet drag 0.8
+  particleSet turbulence 0.7
+  particleSet turbulenceSize 0.5
+  particleSet hasMiddle 1
+  particleSet middleAt 0.35
+  particleSet colorStart 4 2.6 0.7 1
+  particleSet colorMiddle 3 0.9 0.12 0.9
+  particleSet colorEnd 0.4 0.08 0.02 0
+  particleSet sizeStart 0.16
+  particleSet sizeMiddle 0.34
+  particleSet sizeEnd 0.08
+  particleSet maxParticles 400
+entity "Smoke Pedestal"
+  transform 36.77 0.6 30.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Smoke"
+  transform 36.77 1.3 30.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 14
+  particleSet lifetimeMin 2.5
+  particleSet lifetimeMax 4.5
+  particleSet speedMin 0.5
+  particleSet speedMax 1
+  particleSet spread 0.20944
+  particleSet spawnRadius 0.15
+  particleSet gravity 0 0.35 0
+  particleSet drag 0.5
+  particleSet turbulence 0.5
+  particleSet turbulenceSize 1.2
+  particleSet windInfluence 0.8
+  particleSet isAdditive 0
+  particleSet hasMiddle 1
+  particleSet middleAt 0.2
+  particleSet colorStart 0.35 0.35 0.36 0
+  particleSet colorMiddle 0.3 0.3 0.31 0.55
+  particleSet colorEnd 0.5 0.5 0.5 0
+  particleSet sizeStart 0.25
+  particleSet sizeMiddle 0.8
+  particleSet sizeEnd 2.2
+  particleSet maxParticles 200
+entity "Sparks Pedestal"
+  transform 42.77 0.6 30.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Sparks"
+  transform 42.77 1.3 30.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 60
+  particleSet lifetimeMin 0.4
+  particleSet lifetimeMax 1
+  particleSet speedMin 3
+  particleSet speedMax 7
+  particleSet spread 0.698132
+  particleSet gravity 0 -9.8 0
+  particleSet drag 0.3
+  particleSet bounces 1
+  particleSet bounciness 0.35
+  particleSet floorHeight 1.2
+  particleSet colorStart 5 3.2 1 1
+  particleSet colorEnd 2 0.4 0.05 0
+  particleSet sizeStart 0.035
+  particleSet sizeEnd 0.01
+entity "Explosion Pedestal"
+  transform 30.77 0.6 36.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Explosion"
+  transform 30.77 1.3 36.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 0
+  particleSet burstAtStart 220
+  particleSet lifetimeMin 0.5
+  particleSet lifetimeMax 1.4
+  particleSet speedMin 2
+  particleSet speedMax 11
+  particleSet spread 3.14159
+  particleSet spawnRadius 0.2
+  particleSet gravity 0 -1.5 0
+  particleSet drag 2.6
+  particleSet turbulence 1
+  particleSet duration 0.1
+  particleSet loops 1
+  particleSet hasMiddle 1
+  particleSet middleAt 0.25
+  particleSet colorStart 6 4.5 2 1
+  particleSet colorMiddle 3 0.8 0.1 0.9
+  particleSet colorEnd 0.15 0.1 0.1 0
+  particleSet sizeStart 0.25
+  particleSet sizeMiddle 0.7
+  particleSet sizeEnd 1.1
+  particleSet maxParticles 400
+entity "Dust Pedestal"
+  transform 36.77 0.6 36.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Dust"
+  transform 36.77 1.3 36.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 0
+  particleSet burstAtStart 40
+  particleSet lifetimeMin 0.7
+  particleSet lifetimeMax 1.6
+  particleSet speedMin 0.5
+  particleSet speedMax 2.2
+  particleSet spread 1.309
+  particleSet spawnRadius 0.25
+  particleSet gravity 0 0.2 0
+  particleSet drag 2.4
+  particleSet windInfluence 0.5
+  particleSet isAdditive 0
+  particleSet duration 0.1
+  particleSet loops 1
+  particleSet colorStart 0.55 0.48 0.38 0.5
+  particleSet colorEnd 0.6 0.55 0.45 0
+  particleSet sizeStart 0.2
+  particleSet sizeEnd 0.9
+entity "Rain Pedestal"
+  transform 42.77 0.6 36.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Rain"
+  transform 42.77 6.5 36.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 180
+  particleSet lifetimeMin 0.35
+  particleSet lifetimeMax 0.45
+  particleSet speedMin 14
+  particleSet speedMax 17
+  particleSet direction 0 -1 0
+  particleSet spread 0.0349066
+  particleSet shape 1
+  particleSet boxSize 3 0.2 3
+  particleSet gravity 0 -4 0
+  particleSet drag 0
+  particleSet windInfluence 0.3
+  particleSet isAdditive 0
+  particleSet colorStart 0.7 0.78 0.9 0.5
+  particleSet colorEnd 0.7 0.78 0.9 0.3
+  particleSet sizeStart 0.035
+  particleSet sizeEnd 0.03
+  particleSet maxParticles 400
+entity "Rain Cloud"
+  transform 42.77 6.8 36.77 0 0 0 1 3.4 0.3 3.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Cloud.material"
+  parent 104
+entity "Snow Pedestal"
+  transform 30.77 0.6 42.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Snow"
+  transform 30.77 6.5 42.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 40
+  particleSet lifetimeMin 4
+  particleSet lifetimeMax 5
+  particleSet speedMin 0.6
+  particleSet speedMax 1.2
+  particleSet direction 0 -1 0
+  particleSet spread 0.174533
+  particleSet shape 1
+  particleSet boxSize 3 0.2 3
+  particleSet gravity 0 -0.2 0
+  particleSet drag 0.6
+  particleSet turbulence 0.6
+  particleSet turbulenceSize 2
+  particleSet windInfluence 0.7
+  particleSet isAdditive 0
+  particleSet colorStart 1 1 1 0.9
+  particleSet colorEnd 1 1 1 0.6
+  particleSet sizeStart 0.05
+  particleSet sizeEnd 0.05
+  particleSet maxParticles 300
+entity "Snow Cloud"
+  transform 30.77 6.8 42.77 0 0 0 1 3.4 0.3 3.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Cloud.material"
+  parent 104
+entity "Magic Pedestal"
+  transform 36.77 0.6 42.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Magic"
+  transform 36.77 1.3 42.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 45
+  particleSet lifetimeMin 1
+  particleSet lifetimeMax 2
+  particleSet speedMin 0.2
+  particleSet speedMax 0.7
+  particleSet spread 3.14159
+  particleSet shape 2
+  particleSet spawnRadius 0.7
+  particleSet gravity 0 0.5 0
+  particleSet drag 0.4
+  particleSet turbulence 0.8
+  particleSet turbulenceSize 0.6
+  particleSet hasMiddle 1
+  particleSet middleAt 0.5
+  particleSet colorStart 0.6 1.2 4 0
+  particleSet colorMiddle 2.2 0.8 4 1
+  particleSet colorEnd 4 0.5 2 0
+  particleSet sizeStart 0.02
+  particleSet sizeMiddle 0.07
+  particleSet sizeEnd 0
+entity "Fountain Pedestal"
+  transform 42.77 0.6 42.77 0 0 0 1 1.4 1.2 1.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.7 0.6 0.7 0 0 0 0
+  parent 104
+entity "Fountain"
+  transform 42.77 1.3 42.77 0 0 0 1 1 1 1
+  parent 104
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 220
+  particleSet lifetimeMin 1.6
+  particleSet lifetimeMax 2.2
+  particleSet speedMin 6
+  particleSet speedMax 7.5
+  particleSet spread 0.15708
+  particleSet gravity 0 -9.8 0
+  particleSet drag 0.1
+  particleSet bounces 1
+  particleSet bounciness 0.2
+  particleSet floorHeight 1.2
+  particleSet isAdditive 0
+  particleSet colorStart 0.75 0.88 1 0.7
+  particleSet colorEnd 0.9 0.95 1 0
+  particleSet sizeStart 0.06
+  particleSet sizeEnd 0.12
+  particleSet maxParticles 800
+entity "Physics"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Crate"
+  transform -13.53 0.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -12.51 0.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -11.49 0.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -10.47 0.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -13.02 1.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -12 1.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -10.98 1.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -12.51 2.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -11.49 2.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Crate"
+  transform -12 3.5 54 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 25 0.15 0.6 0.05 1 1 0.08
+entity "Domino 1"
+  transform -5.51754 0.72 53.2638 0.0897271 -0.566515 0.128144 -0.809067 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 2"
+  transform -5.21466 0.72 52.5433 0 -0.532876 0 -0.846193 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 3"
+  transform -4.84291 0.72 51.8558 0 -0.490904 0 -0.871214 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 4"
+  transform -4.40585 0.72 51.2078 0 -0.447759 0 -0.894154 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 5"
+  transform -3.90764 0.72 50.6056 0 -0.403545 0 -0.91496 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 6"
+  transform -3.35304 0.72 50.0548 0 -0.358368 0 -0.93358 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 7"
+  transform -2.74735 0.72 49.5608 0 -0.312335 0 -0.949972 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 8"
+  transform -2.09634 0.72 49.1283 0 -0.265556 0 -0.964095 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 9"
+  transform -1.40623 0.72 48.7614 0 -0.218143 0 -0.975917 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 10"
+  transform -0.683613 0.72 48.4635 0 -0.170209 0 -0.985408 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 11"
+  transform 0.0646248 0.72 48.2376 0 -0.121869 0 -0.992546 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 12"
+  transform 0.831336 0.72 48.0858 0 -0.0732382 0 -0.997314 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 13"
+  transform 1.6092 0.72 48.0096 0 -0.0244322 0 -0.999701 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 14"
+  transform 2.3908 0.72 48.0096 0 0.0244322 0 -0.999701 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 15"
+  transform 3.16866 0.72 48.0858 0 0.0732382 0 -0.997314 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 16"
+  transform 3.93538 0.72 48.2376 0 0.121869 0 -0.992546 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 17"
+  transform 4.68361 0.72 48.4635 0 0.170209 0 -0.985408 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 18"
+  transform 5.40623 0.72 48.7614 0 0.218143 0 -0.975917 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 19"
+  transform 6.09634 0.72 49.1283 0 0.265556 0 -0.964095 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 20"
+  transform 6.74735 0.72 49.5608 0 0.312335 0 -0.949972 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 21"
+  transform 7.35304 0.72 50.0548 0 0.358368 0 -0.93358 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 22"
+  transform 7.90764 0.72 50.6056 0 0.403545 0 -0.91496 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 23"
+  transform 8.40585 0.72 51.2078 0 0.447759 0 -0.894154 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 24"
+  transform 8.84291 0.72 51.8558 0 0.490904 0 -0.871214 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 25"
+  transform 9.21466 0.72 52.5433 0 0.532876 0 -0.846193 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Domino 26"
+  transform 9.51754 0.72 53.2638 0 0.573576 0 -0.819152 0.22 1.4 0.7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Domino.material"
+  parent 125
+  collider box 0.11 0.7 0.35 0 0 0 0
+  body dynamic 4 0.15 0.6 0.05 1 1 0.08
+entity "Cradle Beam"
+  transform 13 4.4 46 0 0 0 1 8.8 0.2 0.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  parent 125
+entity "Cradle Post"
+  transform 8.7 2.2 46 0 0 0 1 0.2 4.4 0.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.1 2.2 0.1 0 0 0 0
+  parent 125
+entity "Cradle Post"
+  transform 17.3 2.2 46 0 0 0 1 0.2 4.4 0.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.1 2.2 0.1 0 0 0 0
+  parent 125
+entity "Cradle Ball 1"
+  transform 9.76152 2.46152 46 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider sphere 0.35 0 0 0 0
+  parent 125
+  body dynamic 3 0.97 0 0 1 1 0
+  component "Joint"
+    field connectedTo ""
+    field kind "ball"
+    field anchor "1.83848 1.83848 0"
+entity "Cradle Ball 2"
+  transform 12.3 1.7 46 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider sphere 0.35 0 0 0 0
+  parent 125
+  body dynamic 3 0.97 0 0 1 1 0
+  component "Joint"
+    field connectedTo ""
+    field kind "ball"
+    field anchor "0 2.6 0"
+entity "Cradle Ball 3"
+  transform 13 1.7 46 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider sphere 0.35 0 0 0 0
+  parent 125
+  body dynamic 3 0.97 0 0 1 1 0
+  component "Joint"
+    field connectedTo ""
+    field kind "ball"
+    field anchor "0 2.6 0"
+entity "Cradle Ball 4"
+  transform 13.7 1.7 46 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider sphere 0.35 0 0 0 0
+  parent 125
+  body dynamic 3 0.97 0 0 1 1 0
+  component "Joint"
+    field connectedTo ""
+    field kind "ball"
+    field anchor "0 2.6 0"
+entity "Cradle Ball 5"
+  transform 14.4 1.7 46 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider sphere 0.35 0 0 0 0
+  parent 125
+  body dynamic 3 0.97 0 0 1 1 0
+  component "Joint"
+    field connectedTo ""
+    field kind "ball"
+    field anchor "0 2.6 0"
+entity "Gantry Leg"
+  transform 15 5 59 0 0 0 1 0.4 10 0.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.2 5 0.2 0 0 0 0
+  parent 125
+entity "Gantry Leg"
+  transform 15 5 65 0 0 0 1 0.4 10 0.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.2 5 0.2 0 0 0 0
+  parent 125
+entity "Gantry Top"
+  transform 15 10.1 62 0 0 0 1 0.4 0.4 6.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  parent 125
+entity "Wrecking Ball"
+  transform 7.93642 6.24423 62 0 0 0 1 2.2 2.2 2.2
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider sphere 1.1 0 0 0 0
+  parent 125
+  body dynamic 900 0.1 0.4 0 1 1 0.08
+  component "Joint"
+    field connectedTo ""
+    field kind "ball"
+    field anchor "7.06358 3.75577 0"
+entity "Wall Crate"
+  transform 17 0.5 60.98 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 0.5 62 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 0.5 63.02 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 1.5 60.98 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 1.5 62 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 1.5 63.02 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 2.5 60.98 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 2.5 62 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 2.5 63.02 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 3.5 60.98 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 3.5 62 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Wall Crate"
+  transform 17 3.5 63.02 0 0 0 1 1 1 1
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  parent 125
+  collider box 0.5 0.5 0.5 0 0 0 0
+  body dynamic 30 0.15 0.6 0.05 1 1 0.08
+entity "Gate Post"
+  transform -7.15 1.4 40 0 0 0 1 0.2 2.8 0.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.1 1.4 0.1 0 0 0 0
+  parent 125
+entity "Gate"
+  transform -5.55 1.25 40 0 0 0 1 2.8 2.3 0.12
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gate.material"
+  collider box 1.4 1.15 0.06 0 0 0 0
+  parent 125
+  body dynamic 40 0.1 0.5 0.3 1 1 1.5
+  component "Joint"
+    field connectedTo ""
+    field kind "hinge"
+    field anchor "-1.45 0 0"
+    field axis "0 1 0"
+entity "Gate Post"
+  transform -0.85 1.4 40 0 0 0 1 0.2 2.8 0.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.1 1.4 0.1 0 0 0 0
+  parent 125
+entity "Gate"
+  transform -2.45 1.25 40 0 0 0 1 2.8 2.3 0.12
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Gate.material"
+  collider box 1.4 1.15 0.06 0 0 0 0
+  parent 125
+  body dynamic 40 0.1 0.5 0.3 1 1 1.5
+  component "Joint"
+    field connectedTo ""
+    field kind "hinge"
+    field anchor "1.45 0 0"
+    field axis "0 1 0"
+entity "Pin"
+  transform -12 0.55 44 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -12.31 0.55 43.45 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -11.69 0.55 43.45 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -12.62 0.55 42.9 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -12 0.55 42.9 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -11.38 0.55 42.9 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -12.93 0.55 42.35 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -12.31 0.55 42.35 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -11.69 0.55 42.35 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Pin"
+  transform -11.07 0.55 42.35 0 0 0 1 0.3 1.1 0.3
+  mesh "cylinder" -1 1 1 1 1 1 1
+  materialAsset "Materials/Pin.material"
+  parent 125
+  collider capsule 0.15 0.4 0 0 0 0
+  body dynamic 2 0.15 0.6 0.05 1 1 0.08
+entity "Chute"
+  transform 4 3 67 -0.190809 0 0 0.981627 2.4 0.2 7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Wood.material"
+  collider box 1.2 0.1 3.5 0 0 0 0
+  parent 125
+entity "Ball Spawner"
+  transform 4 8 70 0 0 0 1 1 1 1
+  parent 125
+  component "Spawner"
+    field prefab "Prefabs/Ball.prefab"
+    field interval "0.9"
+    field radius "0.8"
+    field limit "0"
+    field firstDelay "1"
+entity "Jumps"
+  transform -24.77 0 36.77 0 0 0 1 1 1 1
+entity "Table Top"
+  transform 0 0 -8 0 0 0 1 1 1 1
+  mesh "Models/table_top.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Ramp.material"
+  collider mesh "Models/table_top.obj" 0 0 0 0 0
+  parent 202
+entity "Whoops"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/whoops.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Ramp.material"
+  collider mesh "Models/whoops.obj" 0 0 0 0 0
+  parent 202
+entity "Kicker"
+  transform 0 0 8 0 0 0 1 1 1 1
+  mesh "Models/kicker.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Ramp Stripe.material"
+  collider mesh "Models/kicker.obj" 0 0 0 0 0
+  parent 202
+entity "Water"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Basin North"
+  transform -52 0.5 -12 0 0 0 1 24.8 1 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 12.4 0.5 0.4 0 0 0 0
+  parent 206
+entity "Basin South"
+  transform -52 0.5 12 0 0 0 1 24.8 1 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 12.4 0.5 0.4 0 0 0 0
+  parent 206
+entity "Basin West"
+  transform -64 0.5 0 0 0 0 1 0.8 1 23.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.4 0.5 11.6 0 0 0 0
+  parent 206
+entity "Basin East"
+  transform -40 0.5 0 0 0 0 1 0.8 1 23.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.4 0.5 11.6 0 0 0 0
+  parent 206
+entity "Basin Floor"
+  transform -52 0.012 0 0 0 0 1 23.2 1 23.2
+  mesh "plane" -1 1 1 1 1 0 1
+  materialAsset "Materials/Basin Floor.material"
+  parent 206
+entity "Sea"
+  transform -52 0.8 0 0 0 0 1 1 1 1
+  mesh "plane" -1 1 1 1 1 0 1
+  materialAsset "Materials/Sea.material"
+  parent 206
+  component "Water"
+    field size "23"
+    field resolution "96"
+    field windSpeed "5"
+    field patchSize "28"
+    field choppiness "1"
+    field waveHeight "0.6"
+    field foam "1"
+entity "Floating Crate"
+  transform -59 2.3 -7 0 0 0 1 1.2 0.8 1.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 0.6 0.4 0.6 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Buoy"
+  transform -52 2.6 -7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Buoy.material"
+  collider sphere 0.55 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Floating Crate"
+  transform -45 2.9 -7 0 0 0 1 1.2 0.8 1.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 0.6 0.4 0.6 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Buoy"
+  transform -59 3.2 0 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Buoy.material"
+  collider sphere 0.55 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Floating Crate"
+  transform -52 3.5 0 0 0 0 1 1.2 0.8 1.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 0.6 0.4 0.6 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Buoy"
+  transform -45 3.8 0 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Buoy.material"
+  collider sphere 0.55 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Floating Crate"
+  transform -59 4.1 7 0 0 0 1 1.2 0.8 1.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 0.6 0.4 0.6 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Buoy"
+  transform -52 4.4 7 0 0 0 1 1.1 1.1 1.1
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Buoy.material"
+  collider sphere 0.55 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Floating Crate"
+  transform -45 4.7 7 0 0 0 1 1.2 0.8 1.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 0.6 0.4 0.6 0 0 0 0
+  body dynamic 30 0.1 0.5 0.05 1 1 0.6
+  parent 206
+  component "Buoyancy"
+    field waterLevel "0.8"
+    field lift "2.2"
+    field depth "0.4"
+    field drag "2.5"
+entity "Liquids"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Water Tank Front"
+  transform -40.27 0.9 -35.42 0 0 0 1 2.8 1.8 0.1
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 1.4 0.9 0.05 0 0 0 0
+  parent 222
+entity "Water Tank Back"
+  transform -40.27 0.9 -38.12 0 0 0 1 2.8 1.8 0.1
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 1.4 0.9 0.05 0 0 0 0
+  parent 222
+entity "Water Tank Left"
+  transform -41.62 0.9 -36.77 0 0 0 1 0.1 1.8 2.6
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 0.05 0.9 1.3 0 0 0 0
+  parent 222
+entity "Water Tank Right"
+  transform -38.92 0.9 -36.77 0 0 0 1 0.1 1.8 2.6
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 0.05 0.9 1.3 0 0 0 0
+  parent 222
+entity "Water Tank Base"
+  transform -40.27 0.03 -36.77 0 0 0 1 3 0.06 3
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  parent 222
+entity "Water Liquid"
+  transform -40.27 1.6 -36.77 0 0 0 1 1 1 1
+  parent 222
+  component "Liquid"
+    field fill "2.2 0.6 2.2"
+    field pourRate "25"
+    field pourSpeed "1.5"
+    field pourWidth "0.1"
+    field maxDrops "1700"
+    field dropRadius "0.07"
+    field viscosity "0.02"
+    field stickiness "0.1"
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 0
+  particleSet isEmitting 0
+  particleSet isAdditive 0
+  particleSet colorStart 0.25 0.55 1 0.85
+  particleSet colorEnd 0.25 0.55 1 0.85
+  particleSet sizeStart 0.17
+  particleSet sizeEnd 0.17
+  particleSet maxParticles 1700
+entity "Honey Tank Front"
+  transform -33.27 0.9 -35.42 0 0 0 1 2.8 1.8 0.1
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 1.4 0.9 0.05 0 0 0 0
+  parent 222
+entity "Honey Tank Back"
+  transform -33.27 0.9 -38.12 0 0 0 1 2.8 1.8 0.1
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 1.4 0.9 0.05 0 0 0 0
+  parent 222
+entity "Honey Tank Left"
+  transform -34.62 0.9 -36.77 0 0 0 1 0.1 1.8 2.6
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 0.05 0.9 1.3 0 0 0 0
+  parent 222
+entity "Honey Tank Right"
+  transform -31.92 0.9 -36.77 0 0 0 1 0.1 1.8 2.6
+  mesh "cube" -1 1 1 1 1 0 1
+  materialAsset "Materials/Tank Glass.material"
+  collider box 0.05 0.9 1.3 0 0 0 0
+  parent 222
+entity "Honey Tank Base"
+  transform -33.27 0.03 -36.77 0 0 0 1 3 0.06 3
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  parent 222
+entity "Honey Liquid"
+  transform -33.27 1.6 -36.77 0 0 0 1 1 1 1
+  parent 222
+  component "Liquid"
+    field fill "2.2 0.6 2.2"
+    field pourRate "25"
+    field pourSpeed "1.5"
+    field pourWidth "0.1"
+    field maxDrops "1700"
+    field dropRadius "0.07"
+    field viscosity "0.45"
+    field stickiness "0.6"
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet rate 0
+  particleSet isEmitting 0
+  particleSet isAdditive 0
+  particleSet colorStart 1 0.6 0.12 0.9
+  particleSet colorEnd 1 0.6 0.12 0.9
+  particleSet sizeStart 0.17
+  particleSet sizeEnd 0.17
+  particleSet maxParticles 1700
+entity "Many Lights"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Colonnade Floor"
+  transform 48 0.03 -83.14 0 0 0 1 26 0.06 26
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Colonnade Floor.material"
+  parent 235
+entity "Pillar 1"
+  transform 36.75 0.8 -94.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 1"
+  transform 36.75 1.78 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 1 Light"
+  transform 36.75 1.78 -94.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 2"
+  transform 39.25 1.25 -94.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 2"
+  transform 39.25 2.68 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 2 Light"
+  transform 39.25 2.68 -94.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 3"
+  transform 41.75 1.7 -94.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 3"
+  transform 41.75 3.58 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 3 Light"
+  transform 41.75 3.58 -94.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 4"
+  transform 44.25 0.8 -94.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 4"
+  transform 44.25 1.78 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 4 Light"
+  transform 44.25 1.78 -94.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 5"
+  transform 46.75 1.25 -94.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 5"
+  transform 46.75 2.68 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 5 Light"
+  transform 46.75 2.68 -94.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 6"
+  transform 49.25 1.7 -94.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 6"
+  transform 49.25 3.58 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 6 Light"
+  transform 49.25 3.58 -94.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 7"
+  transform 51.75 0.8 -94.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 7"
+  transform 51.75 1.78 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 7 Light"
+  transform 51.75 1.78 -94.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 8"
+  transform 54.25 1.25 -94.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 8"
+  transform 54.25 2.68 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 8 Light"
+  transform 54.25 2.68 -94.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 9"
+  transform 56.75 1.7 -94.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 9"
+  transform 56.75 3.58 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 9 Light"
+  transform 56.75 3.58 -94.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 10"
+  transform 59.25 0.8 -94.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 10"
+  transform 59.25 1.78 -94.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 10 Light"
+  transform 59.25 1.78 -94.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 11"
+  transform 36.75 1.25 -91.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 11"
+  transform 36.75 2.68 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 11 Light"
+  transform 36.75 2.68 -91.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 12"
+  transform 39.25 1.7 -91.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 12"
+  transform 39.25 3.58 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 12 Light"
+  transform 39.25 3.58 -91.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 13"
+  transform 41.75 0.8 -91.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 13"
+  transform 41.75 1.78 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 13 Light"
+  transform 41.75 1.78 -91.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 14"
+  transform 44.25 1.25 -91.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 14"
+  transform 44.25 2.68 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 14 Light"
+  transform 44.25 2.68 -91.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 15"
+  transform 46.75 1.7 -91.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 15"
+  transform 46.75 3.58 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 15 Light"
+  transform 46.75 3.58 -91.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 16"
+  transform 49.25 0.8 -91.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 16"
+  transform 49.25 1.78 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 16 Light"
+  transform 49.25 1.78 -91.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 17"
+  transform 51.75 1.25 -91.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 17"
+  transform 51.75 2.68 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 17 Light"
+  transform 51.75 2.68 -91.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 18"
+  transform 54.25 1.7 -91.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 18"
+  transform 54.25 3.58 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 18 Light"
+  transform 54.25 3.58 -91.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 19"
+  transform 56.75 0.8 -91.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 19"
+  transform 56.75 1.78 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 19 Light"
+  transform 56.75 1.78 -91.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 20"
+  transform 59.25 1.25 -91.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 20"
+  transform 59.25 2.68 -91.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 20 Light"
+  transform 59.25 2.68 -91.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 21"
+  transform 36.75 1.7 -89.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 21"
+  transform 36.75 3.58 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 21 Light"
+  transform 36.75 3.58 -89.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 22"
+  transform 39.25 0.8 -89.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 22"
+  transform 39.25 1.78 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 22 Light"
+  transform 39.25 1.78 -89.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 23"
+  transform 41.75 1.25 -89.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 23"
+  transform 41.75 2.68 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 23 Light"
+  transform 41.75 2.68 -89.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 24"
+  transform 44.25 1.7 -89.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 24"
+  transform 44.25 3.58 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 24 Light"
+  transform 44.25 3.58 -89.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 25"
+  transform 46.75 0.8 -89.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 25"
+  transform 46.75 1.78 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 25 Light"
+  transform 46.75 1.78 -89.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 26"
+  transform 49.25 1.25 -89.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 26"
+  transform 49.25 2.68 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 26 Light"
+  transform 49.25 2.68 -89.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 27"
+  transform 51.75 1.7 -89.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 27"
+  transform 51.75 3.58 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 27 Light"
+  transform 51.75 3.58 -89.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 28"
+  transform 54.25 0.8 -89.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 28"
+  transform 54.25 1.78 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 28 Light"
+  transform 54.25 1.78 -89.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 29"
+  transform 56.75 1.25 -89.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 29"
+  transform 56.75 2.68 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 29 Light"
+  transform 56.75 2.68 -89.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 30"
+  transform 59.25 1.7 -89.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 30"
+  transform 59.25 3.58 -89.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 30 Light"
+  transform 59.25 3.58 -89.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 31"
+  transform 36.75 0.8 -86.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 31"
+  transform 36.75 1.78 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 31 Light"
+  transform 36.75 1.78 -86.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 32"
+  transform 39.25 1.25 -86.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 32"
+  transform 39.25 2.68 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 32 Light"
+  transform 39.25 2.68 -86.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 33"
+  transform 41.75 1.7 -86.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 33"
+  transform 41.75 3.58 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 33 Light"
+  transform 41.75 3.58 -86.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 34"
+  transform 44.25 0.8 -86.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 34"
+  transform 44.25 1.78 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 34 Light"
+  transform 44.25 1.78 -86.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 35"
+  transform 46.75 1.25 -86.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 35"
+  transform 46.75 2.68 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 35 Light"
+  transform 46.75 2.68 -86.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 36"
+  transform 49.25 1.7 -86.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 36"
+  transform 49.25 3.58 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 36 Light"
+  transform 49.25 3.58 -86.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 37"
+  transform 51.75 0.8 -86.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 37"
+  transform 51.75 1.78 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 37 Light"
+  transform 51.75 1.78 -86.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 38"
+  transform 54.25 1.25 -86.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 38"
+  transform 54.25 2.68 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 38 Light"
+  transform 54.25 2.68 -86.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 39"
+  transform 56.75 1.7 -86.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 39"
+  transform 56.75 3.58 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 39 Light"
+  transform 56.75 3.58 -86.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 40"
+  transform 59.25 0.8 -86.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 40"
+  transform 59.25 1.78 -86.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 40 Light"
+  transform 59.25 1.78 -86.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 41"
+  transform 36.75 1.25 -84.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 41"
+  transform 36.75 2.68 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 41 Light"
+  transform 36.75 2.68 -84.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 42"
+  transform 39.25 1.7 -84.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 42"
+  transform 39.25 3.58 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 42 Light"
+  transform 39.25 3.58 -84.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 43"
+  transform 41.75 0.8 -84.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 43"
+  transform 41.75 1.78 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 43 Light"
+  transform 41.75 1.78 -84.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 44"
+  transform 44.25 1.25 -84.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 44"
+  transform 44.25 2.68 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 44 Light"
+  transform 44.25 2.68 -84.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 45"
+  transform 46.75 1.7 -84.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 45"
+  transform 46.75 3.58 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 45 Light"
+  transform 46.75 3.58 -84.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 46"
+  transform 49.25 0.8 -84.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 46"
+  transform 49.25 1.78 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 46 Light"
+  transform 49.25 1.78 -84.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 47"
+  transform 51.75 1.25 -84.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 47"
+  transform 51.75 2.68 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 47 Light"
+  transform 51.75 2.68 -84.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 48"
+  transform 54.25 1.7 -84.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 48"
+  transform 54.25 3.58 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 48 Light"
+  transform 54.25 3.58 -84.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 49"
+  transform 56.75 0.8 -84.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 49"
+  transform 56.75 1.78 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 49 Light"
+  transform 56.75 1.78 -84.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 50"
+  transform 59.25 1.25 -84.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 50"
+  transform 59.25 2.68 -84.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 50 Light"
+  transform 59.25 2.68 -84.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 51"
+  transform 36.75 1.7 -81.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 51"
+  transform 36.75 3.58 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 51 Light"
+  transform 36.75 3.58 -81.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 52"
+  transform 39.25 0.8 -81.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 52"
+  transform 39.25 1.78 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 52 Light"
+  transform 39.25 1.78 -81.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 53"
+  transform 41.75 1.25 -81.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 53"
+  transform 41.75 2.68 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 53 Light"
+  transform 41.75 2.68 -81.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 54"
+  transform 44.25 1.7 -81.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 54"
+  transform 44.25 3.58 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 54 Light"
+  transform 44.25 3.58 -81.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 55"
+  transform 46.75 0.8 -81.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 55"
+  transform 46.75 1.78 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 55 Light"
+  transform 46.75 1.78 -81.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 56"
+  transform 49.25 1.25 -81.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 56"
+  transform 49.25 2.68 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 56 Light"
+  transform 49.25 2.68 -81.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 57"
+  transform 51.75 1.7 -81.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 57"
+  transform 51.75 3.58 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 57 Light"
+  transform 51.75 3.58 -81.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 58"
+  transform 54.25 0.8 -81.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 58"
+  transform 54.25 1.78 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 58 Light"
+  transform 54.25 1.78 -81.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 59"
+  transform 56.75 1.25 -81.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 59"
+  transform 56.75 2.68 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 59 Light"
+  transform 56.75 2.68 -81.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 60"
+  transform 59.25 1.7 -81.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 60"
+  transform 59.25 3.58 -81.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 60 Light"
+  transform 59.25 3.58 -81.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 61"
+  transform 36.75 0.8 -79.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 61"
+  transform 36.75 1.78 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 61 Light"
+  transform 36.75 1.78 -79.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 62"
+  transform 39.25 1.25 -79.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 62"
+  transform 39.25 2.68 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 62 Light"
+  transform 39.25 2.68 -79.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 63"
+  transform 41.75 1.7 -79.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 63"
+  transform 41.75 3.58 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 63 Light"
+  transform 41.75 3.58 -79.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 64"
+  transform 44.25 0.8 -79.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 64"
+  transform 44.25 1.78 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 64 Light"
+  transform 44.25 1.78 -79.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 65"
+  transform 46.75 1.25 -79.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 65"
+  transform 46.75 2.68 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 65 Light"
+  transform 46.75 2.68 -79.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 66"
+  transform 49.25 1.7 -79.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 66"
+  transform 49.25 3.58 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 66 Light"
+  transform 49.25 3.58 -79.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 67"
+  transform 51.75 0.8 -79.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 67"
+  transform 51.75 1.78 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 67 Light"
+  transform 51.75 1.78 -79.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 68"
+  transform 54.25 1.25 -79.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 68"
+  transform 54.25 2.68 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 68 Light"
+  transform 54.25 2.68 -79.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 69"
+  transform 56.75 1.7 -79.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 69"
+  transform 56.75 3.58 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 69 Light"
+  transform 56.75 3.58 -79.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 70"
+  transform 59.25 0.8 -79.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 70"
+  transform 59.25 1.78 -79.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 70 Light"
+  transform 59.25 1.78 -79.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 71"
+  transform 36.75 1.25 -76.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 71"
+  transform 36.75 2.68 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 71 Light"
+  transform 36.75 2.68 -76.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 72"
+  transform 39.25 1.7 -76.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 72"
+  transform 39.25 3.58 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 72 Light"
+  transform 39.25 3.58 -76.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 73"
+  transform 41.75 0.8 -76.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 73"
+  transform 41.75 1.78 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 73 Light"
+  transform 41.75 1.78 -76.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 74"
+  transform 44.25 1.25 -76.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 74"
+  transform 44.25 2.68 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 74 Light"
+  transform 44.25 2.68 -76.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 75"
+  transform 46.75 1.7 -76.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 75"
+  transform 46.75 3.58 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 75 Light"
+  transform 46.75 3.58 -76.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 76"
+  transform 49.25 0.8 -76.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 76"
+  transform 49.25 1.78 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 76 Light"
+  transform 49.25 1.78 -76.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 77"
+  transform 51.75 1.25 -76.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 77"
+  transform 51.75 2.68 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 77 Light"
+  transform 51.75 2.68 -76.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 78"
+  transform 54.25 1.7 -76.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 78"
+  transform 54.25 3.58 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 78 Light"
+  transform 54.25 3.58 -76.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 79"
+  transform 56.75 0.8 -76.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 79"
+  transform 56.75 1.78 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 79 Light"
+  transform 56.75 1.78 -76.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 80"
+  transform 59.25 1.25 -76.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 80"
+  transform 59.25 2.68 -76.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 80 Light"
+  transform 59.25 2.68 -76.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 81"
+  transform 36.75 1.7 -74.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 81"
+  transform 36.75 3.58 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 81 Light"
+  transform 36.75 3.58 -74.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 82"
+  transform 39.25 0.8 -74.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 82"
+  transform 39.25 1.78 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 82 Light"
+  transform 39.25 1.78 -74.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 83"
+  transform 41.75 1.25 -74.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 83"
+  transform 41.75 2.68 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 83 Light"
+  transform 41.75 2.68 -74.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 84"
+  transform 44.25 1.7 -74.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 84"
+  transform 44.25 3.58 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 84 Light"
+  transform 44.25 3.58 -74.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 85"
+  transform 46.75 0.8 -74.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 85"
+  transform 46.75 1.78 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 85 Light"
+  transform 46.75 1.78 -74.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 86"
+  transform 49.25 1.25 -74.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 86"
+  transform 49.25 2.68 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 86 Light"
+  transform 49.25 2.68 -74.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 87"
+  transform 51.75 1.7 -74.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 87"
+  transform 51.75 3.58 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 87 Light"
+  transform 51.75 3.58 -74.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 88"
+  transform 54.25 0.8 -74.39 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 88"
+  transform 54.25 1.78 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 88 Light"
+  transform 54.25 1.78 -74.39 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 89"
+  transform 56.75 1.25 -74.39 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 89"
+  transform 56.75 2.68 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 89 Light"
+  transform 56.75 2.68 -74.39 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 90"
+  transform 59.25 1.7 -74.39 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 90"
+  transform 59.25 3.58 -74.39 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 90 Light"
+  transform 59.25 3.58 -74.39 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 91"
+  transform 36.75 0.8 -71.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 91"
+  transform 36.75 1.78 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 91 Light"
+  transform 36.75 1.78 -71.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 92"
+  transform 39.25 1.25 -71.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 92"
+  transform 39.25 2.68 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 92 Light"
+  transform 39.25 2.68 -71.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 93"
+  transform 41.75 1.7 -71.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 93"
+  transform 41.75 3.58 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 93 Light"
+  transform 41.75 3.58 -71.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 94"
+  transform 44.25 0.8 -71.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 94"
+  transform 44.25 1.78 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 94 Light"
+  transform 44.25 1.78 -71.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 95"
+  transform 46.75 1.25 -71.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 95"
+  transform 46.75 2.68 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 95 Light"
+  transform 46.75 2.68 -71.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 96"
+  transform 49.25 1.7 -71.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 96"
+  transform 49.25 3.58 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 96 Light"
+  transform 49.25 3.58 -71.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+  component "Flicker"
+    field amount "0.3"
+    field speed "7"
+entity "Pillar 97"
+  transform 51.75 0.8 -71.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 97"
+  transform 51.75 1.78 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 97 Light"
+  transform 51.75 1.78 -71.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 98"
+  transform 54.25 1.25 -71.89 0 0 0 1 0.35 2.5 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.25 0.175 0 0 0 0
+  parent 235
+entity "Lamp 98"
+  transform 54.25 2.68 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 98 Light"
+  transform 54.25 2.68 -71.89 0 0 0 1 1 1 1
+  light point 0.35 0.72 1 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 99"
+  transform 56.75 1.7 -71.89 0 0 0 1 0.35 3.4 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 1.7 0.175 0 0 0 0
+  parent 235
+entity "Lamp 99"
+  transform 56.75 3.58 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 99 Light"
+  transform 56.75 3.58 -71.89 0 0 0 1 1 1 1
+  light point 1 0.4 0.5 9 4.2 0.35 0.52 0
+  parent 235
+entity "Pillar 100"
+  transform 59.25 0.8 -71.89 0 0 0 1 0.35 1.6 0.35
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 0.175 0.8 0.175 0 0 0 0
+  parent 235
+entity "Lamp 100"
+  transform 59.25 1.78 -71.89 0 0 0 1 0.22 0.22 0.22
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Lamp.material"
+  parent 235
+entity "Lamp 100 Light"
+  transform 59.25 1.78 -71.89 0 0 0 1 1 1 1
+  light point 1 0.72 0.32 9 4.2 0.35 0.52 0
+  parent 235
+entity "Trails"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Trails Floor"
+  transform 96 0.03 -0 0 0 0 1 22 0.06 22
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Trails Floor.material"
+  parent 537
+entity "Sparks Plinth"
+  transform 89 0.5 -0 0 0 0 1 1.6 1 1.6
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.8 0.5 0.8 0 0 0 0
+  parent 537
+entity "Sparks"
+  transform 89 1.1 -0 0 0 0 1 1 1 1
+  parent 537
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet onGPU 1
+  particleSet maxParticles 60000
+  particleSet rate 4000
+  particleSet lifetimeMin 0.8
+  particleSet lifetimeMax 1.6
+  particleSet speedMin 5
+  particleSet speedMax 12
+  particleSet spread 0.558505
+  particleSet gravity 0 -7 0
+  particleSet drag 0.4
+  particleSet bounces 1
+  particleSet bounciness 0.4
+  particleSet floorHeight 0.1
+  particleSet colorStart 6 3 0.8 1
+  particleSet colorEnd 2 0.3 0.05 0
+  particleSet sizeStart 0.05
+  particleSet sizeEnd 0.015
+  particleSet trailPoints 10
+  particleSet trailSeconds 0.3
+  particleSet trailWidth 0.02
+  particleSet trailTaper 0
+  particleSet trailFade 0
+entity "Fireflies Plinth"
+  transform 96 0.5 -0 0 0 0 1 1.6 1 1.6
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.8 0.5 0.8 0 0 0 0
+  parent 537
+entity "Fireflies"
+  transform 96 1.1 -0 0 0 0 1 1 1 1
+  parent 537
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet onGPU 1
+  particleSet maxParticles 30000
+  particleSet rate 900
+  particleSet lifetimeMin 3
+  particleSet lifetimeMax 5
+  particleSet speedMin 0.3
+  particleSet speedMax 1.1
+  particleSet spread 3.14159
+  particleSet shape 2
+  particleSet spawnRadius 4.5
+  particleSet gravity 0 0.1 0
+  particleSet drag 0.5
+  particleSet turbulence 0.9
+  particleSet turbulenceSize 2.5
+  particleSet colorStart 0.8 3 1.2 0
+  particleSet colorMiddle 2.6 3.4 0.9 1
+  particleSet colorEnd 0.6 1.2 0.3 0
+  particleSet hasMiddle 1
+  particleSet middleAt 0.4
+  particleSet sizeStart 0.03
+  particleSet sizeMiddle 0.05
+  particleSet sizeEnd 0
+  particleSet trailPoints 6
+  particleSet trailSeconds 0.9
+  particleSet trailWidth 0.012
+  particleSet trailTaper 0
+  particleSet trailFade 0
+entity "Spray Plinth"
+  transform 103 0.5 -0 0 0 0 1 1.6 1 1.6
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.8 0.5 0.8 0 0 0 0
+  parent 537
+entity "Spray"
+  transform 103 1.1 -0 0 0 0 1 1 1 1
+  parent 537
+  particles 20 0.6 1.2 1 2 0 1 0 0.436 0 0 -2 0 0.5
+  particleLook 0.15 0 1 1 1 1 1 1 1 0 1 1 512 0 0
+  particleSet onGPU 1
+  particleSet maxParticles 120000
+  particleSet rate 9000
+  particleSet lifetimeMin 1.2
+  particleSet lifetimeMax 1.8
+  particleSet speedMin 7
+  particleSet speedMax 10
+  particleSet direction 0 1 0
+  particleSet spread 0.383972
+  particleSet gravity 0 -9.8 0
+  particleSet drag 0.2
+  particleSet isAdditive 0
+  particleSet windInfluence 0.5
+  particleSet colorStart 0.8 0.9 1 0.8
+  particleSet colorEnd 0.95 0.98 1 0
+  particleSet sizeStart 0.05
+  particleSet sizeEnd 0.11
+  particleSet trailPoints 4
+  particleSet trailSeconds 0.12
+  particleSet trailWidth 0
+  particleSet trailTaper 0.3
+  particleSet trailFade 0
+entity "Springs"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Springs Floor"
+  transform 48 0.03 83.14 0 0 0 1 20 0.06 20
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Springs Floor.material"
+  parent 545
+entity "Spring Beam"
+  transform 43 4 83.14 0 0 0 1 0.3 0.3 7
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.15 0.15 3.5 0 0 0 0
+  parent 545
+entity "Spring Anchor 1"
+  transform 43 3.8 80.74 0 0 0 1 0.2 0.2 0.2
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Chrome.material"
+  parent 545
+entity "Weight 1"
+  transform 43 2 80.74 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider sphere 0.35 0 0 0 0
+  body dynamic 40 0.2 0.5 0.02 1 1 0.08
+  parent 545
+  component "Spring"
+    field connectedTo "Spring Anchor 1"
+    field anchor "0 0.35 0"
+    field length "1.8"
+    field rate "2200"
+    field damping "40"
+    field maxForce "0"
+    field onlyPulls "0"
+entity "Spring Anchor 2"
+  transform 43 3.8 83.14 0 0 0 1 0.2 0.2 0.2
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Chrome.material"
+  parent 545
+entity "Weight 2"
+  transform 43 2 83.14 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/White.material"
+  collider sphere 0.35 0 0 0 0
+  body dynamic 80 0.2 0.5 0.02 1 1 0.08
+  parent 545
+  component "Spring"
+    field connectedTo "Spring Anchor 2"
+    field anchor "0 0.35 0"
+    field length "1.8"
+    field rate "4000"
+    field damping "80"
+    field maxForce "0"
+    field onlyPulls "0"
+entity "Spring Anchor 3"
+  transform 43 3.8 85.54 0 0 0 1 0.2 0.2 0.2
+  mesh "sphere" -1 1 1 1 1 0 1
+  materialAsset "Materials/Chrome.material"
+  parent 545
+entity "Weight 3"
+  transform 43 2 85.54 0 0 0 1 0.7 0.7 0.7
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider sphere 0.35 0 0 0 0
+  body dynamic 120 0.2 0.5 0.02 1 1 0.08
+  parent 545
+  component "Spring"
+    field connectedTo "Spring Anchor 3"
+    field anchor "0 0.35 0"
+    field length "1.8"
+    field rate "5800"
+    field damping "120"
+    field maxForce "0"
+    field onlyPulls "0"
+entity "Hitch Post"
+  transform 52 0.9 80.14 0 0 0 1 0.4 1.8 0.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.2 0.9 0.2 0 0 0 0
+  parent 545
+entity "Towed Crate"
+  transform 52 0.7 83.64 0 0 0 1 1.4 1.2 2.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 0.7 0.6 1.1 0 0 0 0
+  body dynamic 160 0.1 0.7 0.05 1 1 0.4
+  parent 545
+  component "Spring"
+    field connectedTo "Hitch Post"
+    field anchor "0 0.2 -1.1"
+    field length "2.6"
+    field rate "9000"
+    field damping "320"
+    field maxForce "0"
+    field onlyPulls "1"
+entity "Bungee Post"
+  transform 52 2.6 88.14 0 0 0 1 0.3 5.2 0.3
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Dark Steel.material"
+  collider box 0.15 2.6 0.15 0 0 0 0
+  parent 545
+entity "Bungee Ball"
+  transform 54.5 3.2 88.14 0 0 0 1 0.9 0.9 0.9
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Bungee.material"
+  collider sphere 0.45 0 0 0 0
+  body dynamic 25 0.5 0.4 0.01 1 1 0.08
+  parent 545
+  component "Spring"
+    field connectedTo "Bungee Post"
+    field anchor "0 0 0"
+    field length "2.2"
+    field rate "320"
+    field damping "6"
+    field maxForce "0"
+    field onlyPulls "1"
+entity "Paths"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Paths Floor"
+  transform -48 0.03 83.14 0 0 0 1 24 0.06 24
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Paths Floor.material"
+  parent 558
+entity "Loop"
+  transform -48 0 83.14 0 0 0 1 1 1 1
+  parent 558
+  component "Spline"
+    field closed "1"
+    field smoothness "0.5"
+  component "SplineRoad"
+    field width "1.2"
+    field uvLength "4"
+    field lift "0.06"
+    field hasCollider "0"
+entity "Point 1"
+  transform 0 1.2 8.5 0 0 0 1 1 1 1
+  parent 560
+entity "Point 2"
+  transform 7.36122 2.8 4.25 0 0 0 1 1 1 1
+  parent 560
+entity "Point 3"
+  transform 7.36122 1.2 -4.25 0 0 0 1 1 1 1
+  parent 560
+entity "Point 4"
+  transform 1.04095e-15 2.8 -8.5 0 0 0 1 1 1 1
+  parent 560
+entity "Point 5"
+  transform -7.36122 1.2 -4.25 0 0 0 1 1 1 1
+  parent 560
+entity "Point 6"
+  transform -7.36122 2.8 4.25 0 0 0 1 1 1 1
+  parent 560
+entity "Platform"
+  transform -39.5 1.3 83.14 0 0 0 1 2.2 0.3 2.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Chrome.material"
+  collider box 1.1 0.15 1.1 0 0 0 0
+  parent 558
+  component "SplineFollower"
+    field spline "Loop"
+    field speed "5"
+    field distance "0"
+    field ending "0"
+    field facesForward "1"
+    field offset "0 0.3 0"
+entity "Crate on the Platform"
+  transform -39.5 2.1 83.14 0 0 0 1 0.9 0.9 0.9
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 0.45 0.45 0.45 0 0 0 0
+  body dynamic 20 0.1 0.8 0.05 1 1 0.08
+  parent 558
+entity "Guards"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Yard"
+  transform -96 0.03 0 0 0 0 1 26 0.06 26
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Yard.material"
+  parent 569
+entity "Navigation"
+  transform -96 0 0 0 0 0 1 1 1 1
+  parent 569
+  component "NavigationArea"
+    field size "26 6 26"
+    field cellSize "0.4"
+    field agentRadius "0.45"
+    field agentHeight "1.8"
+    field stepHeight "0.35"
+    field maxSlope "45"
+    field above "3"
+    field below "1"
+entity "Block 1"
+  transform -101 0.9 -4 0 0 0 1 2.4 1.8 2.4
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 1.2 0.9 1.2 0 0 0 0
+  parent 569
+entity "Block 2"
+  transform -92 0.9 -5 0 0 0 1 3.2 1.8 3.2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 1.6 0.9 1.6 0 0 0 0
+  parent 569
+entity "Block 3"
+  transform -90 0.9 4 0 0 0 1 2 1.8 2
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 1 0.9 1 0 0 0 0
+  parent 569
+entity "Block 4"
+  transform -100 0.9 5 0 0 0 1 2.8 1.8 2.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 1.4 0.9 1.4 0 0 0 0
+  parent 569
+entity "Block 5"
+  transform -96 0.9 0 0 0 0 1 3.6 1.8 3.6
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Crate.material"
+  collider box 1.8 0.9 1.8 0 0 0 0
+  parent 569
+entity "Round 1"
+  transform -96 0 0 0 0 0 1 1 1 1
+  parent 569
+entity "Stop 1"
+  transform 0 0 9.5 0 0 0 1 1 1 1
+  parent 577
+entity "Stop 2"
+  transform 9.5 0 5.81707e-16 0 0 0 1 1 1 1
+  parent 577
+entity "Stop 3"
+  transform 1.16341e-15 0 -9.5 0 0 0 1 1 1 1
+  parent 577
+entity "Stop 4"
+  transform -9.5 0 -1.74512e-15 0 0 0 1 1 1 1
+  parent 577
+entity "Guard 1"
+  transform -105.5 0.9 0 0 0 0 1 0.8 1.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Guard Red.material"
+  parent 569
+  component "NavAgent"
+    field target ""
+    field speed "2.4"
+    field turnSpeed "240"
+    field stoppingDistance "0.4"
+    field repathEvery "0.5"
+  component "Guard"
+    field round "Round 1"
+    field player "Car"
+    field sightDistance "16"
+    field sightAngle "60"
+    field hearingDistance "9"
+    field walkSpeed "2"
+    field chaseSpeed "4.2"
+    field giveUpAfter "6"
+    field waitAtPoints "1.5"
+entity "Round 2"
+  transform -96 0 0 0 0 0 1 1 1 1
+  parent 569
+entity "Stop 1"
+  transform 6.71751 0 6.71751 0 0 0 1 1 1 1
+  parent 583
+entity "Stop 2"
+  transform 6.71751 0 -6.71751 0 0 0 1 1 1 1
+  parent 583
+entity "Stop 3"
+  transform -6.71751 0 -6.71751 0 0 0 1 1 1 1
+  parent 583
+entity "Stop 4"
+  transform -6.71751 0 6.71751 0 0 0 1 1 1 1
+  parent 583
+entity "Guard 2"
+  transform -86.5 0.9 0 0 0 0 1 0.8 1.8 0.8
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Guard Blue.material"
+  parent 569
+  component "NavAgent"
+    field target ""
+    field speed "2.4"
+    field turnSpeed "240"
+    field stoppingDistance "0.4"
+    field repathEvery "0.5"
+  component "Guard"
+    field round "Round 2"
+    field player "Car"
+    field sightDistance "16"
+    field sightAngle "60"
+    field hearingDistance "9"
+    field walkSpeed "2"
+    field chaseSpeed "4.2"
+    field giveUpAfter "6"
+    field waitAtPoints "1.5"
+entity "Marks"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Marks Floor"
+  transform -48 0.03 -83.14 0 0 0 1 20 0.06 20
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Marks Floor.material"
+  parent 589
+entity "Puddle 1"
+  transform -48 0.3 -77.14 0 0 0 1 2 1.2 2
+  parent 589
+  component "Decal"
+    field picture "Particles/Smoke.png"
+    field color "0.1 0.12 0.16 1"
+    field opacity "0.55"
+    field darkens "1"
+entity "Puddle 2"
+  transform -43.3371 0.3 -79.3641 0 0.317305 0 0.948324 3 1.2 3
+  parent 589
+  component "Decal"
+    field picture "Particles/Smoke.png"
+    field color "0.1 0.12 0.16 1"
+    field opacity "0.6"
+    field darkens "1"
+entity "Puddle 3"
+  transform -42.1311 0.3 -84.3875 0 0.601815 0 0.798636 4 1.2 4
+  parent 589
+  component "Decal"
+    field picture "Particles/Smoke.png"
+    field color "0.1 0.12 0.16 1"
+    field opacity "0.65"
+    field darkens "1"
+entity "Puddle 4"
+  transform -45.2761 0.3 -88.486 0 0.824126 0 0.566406 2 1.2 2
+  parent 589
+  component "Decal"
+    field picture "Particles/Smoke.png"
+    field color "0.1 0.12 0.16 1"
+    field opacity "0.7"
+    field darkens "1"
+entity "Puddle 5"
+  transform -50.4404 0.3 -88.6213 0 0.961262 0 0.275637 3 1.2 3
+  parent 589
+  component "Decal"
+    field picture "Particles/Smoke.png"
+    field color "0.1 0.12 0.16 1"
+    field opacity "0.75"
+    field darkens "1"
+entity "Puddle 6"
+  transform -53.7956 0.3 -84.6929 0 0.999048 0 -0.0436194 4 1.2 4
+  parent 589
+  component "Decal"
+    field picture "Particles/Smoke.png"
+    field color "0.1 0.12 0.16 1"
+    field opacity "0.8"
+    field darkens "1"
+entity "Puddle 7"
+  transform -52.8541 0.3 -79.6133 0 0.93358 0 -0.358368 2 1.2 2
+  parent 589
+  component "Decal"
+    field picture "Particles/Smoke.png"
+    field color "0.1 0.12 0.16 1"
+    field opacity "0.85"
+    field darkens "1"
+entity "Ramp"
+  transform -48 0.5 -83.14 0 0 0 1 7 1 3
+  mesh "cube" -1 1 1 1 1 1 1
+  materialAsset "Materials/Stone.material"
+  collider box 3.5 0.5 1.5 0 0 0 0
+  parent 589
+entity "Mark on the Ramp"
+  transform -48 1.3 -83.14 0 0 0 1 5 1.2 2
+  parent 589
+  component "Decal"
+    field picture "Particles/Debris.png"
+    field color "0.08 0.08 0.09 1"
+    field opacity "0.8"
+    field darkens "1"
+entity "Start"
+  transform 0 0 24 0 0 0 1 1 1 1
+entity "Car"
+  transform 0 0.36 24 0 0 0 1 1 1 1
+  component "VehicleBody"
+    field mass "1100"
+    field size "1.8 1.4 4.3"
+    field dragArea "0.72"
+    field stability "0.8"
+    field driftAngle "18"
+    field slideGrip "0.8"
+  component "Motor"
+    field engine "i4"
+    field tractionControl "1"
+    field soundFolder "Audio"
+  component "DriveControls"
+  component "Stations"
+entity "Body"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/car_body.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Car Paint.material"
+  parent 601
+entity "Glass"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/car_glass.obj" -1 1 1 1 1 0 1
+  materialAsset "Materials/Car Glass.material"
+  parent 601
+entity "Trim"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/car_trim.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Car Trim.material"
+  parent 601
+entity "Headlights"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/car_headlights.obj" -1 1 1 1 1 0 1
+  materialAsset "Materials/Car Headlights.material"
+  parent 601
+entity "Taillights"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/car_taillights.obj" -1 1 1 1 1 0 1
+  materialAsset "Materials/Car Taillights.material"
+  parent 601
+entity "Wheel FL"
+  transform -0.8 0.33 -1.3 0 0 0 1 1 1 1
+  parent 601
+  component "Wheel"
+    field radius "0.33"
+    field grip "1.2"
+    field steerAngle "32"
+    field steersWith "steer"
+    field isDriven "0"
+    field brakeTorque "2400"
+    field handbrakeTorque "0"
+    field antiLock "1"
+    field travel "0.18"
+    field springRate "34000"
+    field damping "3400"
+    field antiRoll "8000"
+  component "DeformableTire"
+    field pressure "2.2"
+    field stiffness "250000"
+entity "Spin"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 607
+entity "Tire"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_tire.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Tire.material"
+  parent 608
+entity "Rim"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_rim.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Rim.material"
+  parent 608
+entity "Wheel FR"
+  transform 0.8 0.33 -1.3 0 0 0 1 1 1 1
+  parent 601
+  component "Wheel"
+    field radius "0.33"
+    field grip "1.2"
+    field steerAngle "32"
+    field steersWith "steer"
+    field isDriven "0"
+    field brakeTorque "2400"
+    field handbrakeTorque "0"
+    field antiLock "1"
+    field travel "0.18"
+    field springRate "34000"
+    field damping "3400"
+    field antiRoll "8000"
+  component "DeformableTire"
+    field pressure "2.2"
+    field stiffness "250000"
+entity "Spin"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 611
+entity "Tire"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_tire.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Tire.material"
+  parent 612
+entity "Rim"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_rim.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Rim.material"
+  parent 612
+entity "Wheel RL"
+  transform -0.8 0.33 1.3 0 0 0 1 1 1 1
+  parent 601
+  component "Wheel"
+    field radius "0.33"
+    field grip "1.35"
+    field steerAngle "0"
+    field steersWith "steer"
+    field isDriven "1"
+    field brakeTorque "1000"
+    field handbrakeTorque "4200"
+    field antiLock "1"
+    field travel "0.18"
+    field springRate "34000"
+    field damping "3400"
+    field antiRoll "8000"
+  component "DeformableTire"
+    field pressure "2.2"
+    field stiffness "250000"
+entity "Spin"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 615
+entity "Tire"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_tire.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Tire.material"
+  parent 616
+entity "Rim"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_rim.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Rim.material"
+  parent 616
+entity "Wheel RR"
+  transform 0.8 0.33 1.3 0 0 0 1 1 1 1
+  parent 601
+  component "Wheel"
+    field radius "0.33"
+    field grip "1.35"
+    field steerAngle "0"
+    field steersWith "steer"
+    field isDriven "1"
+    field brakeTorque "1000"
+    field handbrakeTorque "4200"
+    field antiLock "1"
+    field travel "0.18"
+    field springRate "34000"
+    field damping "3400"
+    field antiRoll "8000"
+  component "DeformableTire"
+    field pressure "2.2"
+    field stiffness "250000"
+entity "Spin"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 619
+entity "Tire"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_tire.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Tire.material"
+  parent 620
+entity "Rim"
+  transform 0 0 0 0 0 0 1 1 1 1
+  mesh "Models/wheel_rim.obj" -1 1 1 1 1 1 1
+  materialAsset "Materials/Rim.material"
+  parent 620
+entity "Camera"
+  transform 0 2 6.5 -0.0784591 0 0 0.996917 1 1 1
+  camera 1.0821 0.1 2000 0 5 1
+  component "Follow"
+    field target "Car"
+    field offset "0 1.9 6.2"
+    field smoothness "0.12"
+    field looksAtTarget "1"
+    field turnsWithTarget "1"
+entity "Exhaust"
+  transform -0.42 0.22 2.12 0 0 0 1 1 1 1
+  parent 601
+  component "Exhaust"
+entity "Tyre Smoke"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 601
+  component "TyreSmoke"
+entity "Skid Marks"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 601
+  component "SkidMarks"
+entity "Car Lights"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 601
+  component "CarLights"
+entity "Showcase Interface"
+  transform 0 0 0 0 0 0 1 1 1 1
+entity "Station Panel"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 628
+  component "UIPanel"
+    field anchor "0 0"
+    field offset "206 58"
+    field size "380 76"
+    field color "0.04 0.045 0.055 0.62"
+    field border "1.5"
+    field borderColor "1 1 1 0.16"
+entity "Station Name"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 628
+  component "HudText"
+    field text "{station:Molten Showcase|Materials|Shaders|Lights|Effects|Physics|Jumps|Water|Liquids|Many Lights|Trails|Springs|Paths|Guards|Marks}"
+    field anchor "0 0"
+    field offset "34 28"
+    field size "26"
+    field color "1 1 1 1"
+entity "Station Caption"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 628
+  component "HudText"
+    field text "{station:Drive up to anything to see what it is|Metal and roughness, glass, glow, textures|Surface shaders written by hand|Spot and point lights, flicker, bloom|Nine particle presets in the wind|Stacks, dominoes, joints, hinges, spawners|Mesh colliders, shaped as you like|Waves from an FFT ocean, things that float|Particle liquids, water and honey|A hundred lamps at once, each reaching only its own corner|Particles on the GPU, with ribbons behind them|Springs and dampers between bodies|A spline, and a platform that runs along it|Navigation: they walk a round, and see you|Decals: skid marks, puddles, dirt}"
+    field anchor "0 0"
+    field offset "34 62"
+    field size "13"
+    field color "1 1 1 0.62"
+entity "Stars Panel"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 628
+  component "UIPanel"
+    field anchor "1 0"
+    field offset "-96 58"
+    field size "150 76"
+    field color "0.04 0.045 0.055 0.62"
+    field border "1.5"
+    field borderColor "1 1 1 0.16"
+entity "Stars Label"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 628
+  component "HudText"
+    field text "STARS"
+    field anchor "1 0"
+    field offset "-34 28"
+    field size "11"
+    field color "0.55 0.85 1 1"
+entity "Stars Count"
+  transform 0 0 0 0 0 0 1 1 1 1
+  parent 628
+  component "HudText"
+    field text "{stars} / 8"
+    field anchor "1 0"
+    field offset "-34 44"
+    field size "28"
+    field color "1 1 1 1"

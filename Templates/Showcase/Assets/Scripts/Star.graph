@@ -1,0 +1,24 @@
+molten-graph 1
+node 1 "OnUpdate" 60 60
+node 2 "Rotate" 320 60
+  value "axis" "0 1 0"
+  value "degrees" "120"
+node 3 "Branch" 580 60
+node 4 "Less" 320 260
+  value "b" "2.6"
+node 5 "Distance" 60 260
+node 6 "GetPosition" 60 420
+node 7 "PositionOf" 60 520
+  value "name" "Car"
+node 8 "AddValue" 840 60
+  value "name" "stars"
+  value "amount" "1"
+node 9 "DestroySelf" 1100 60
+link 1 "then" 2 "in"
+link 2 "then" 3 "in"
+link 7 "position" 5 "a"
+link 6 "position" 5 "b"
+link 5 "distance" 4 "a"
+link 4 "result" 3 "condition"
+link 3 "true" 8 "in"
+link 8 "then" 9 "in"

@@ -1,0 +1,9 @@
+molten-scene 1
+entity "Ball"
+  transform 0 0 0 0 0 0 1 0.6 0.6 0.6
+  mesh "sphere" -1 1 1 1 1 1 1
+  materialAsset "Materials/Ball.material"
+  collider sphere 0.3 0 0 0 0
+  body dynamic 2 0.55 0.5 0.05 1 1 0.08
+  component "Lifetime"
+    field seconds "14"

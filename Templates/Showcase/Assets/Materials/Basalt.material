@@ -1,0 +1,6 @@
+molten-material 1
+shader lit
+baseColor 0.06 0.055 0.055 1
+metallic 0
+roughness 0.9
+emissive 0 0 0

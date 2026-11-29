@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
-"""Writes the example projects, which are not part of the engine but a download of their
-own: into ../MoltenProjects, or the folder given as the first argument (Driving; Showcase too
-with --showcase); with --zip, also as MoltenProjects.zip beside that folder. Small, complete games made only of
-what the editor offers (the kit's components, prefabs, a visual script), each a project
-that can be opened as it is. Run from the repository's root:  python3 Tools/make_templates.py
+"""Writes the example projects: into Templates of this repository, or the folder given as the
+first argument. Small, complete games made only of what the editor offers (the kit's components,
+prefabs, a visual script), each a project that can be opened as it is.
 
-The scenes are written here as text, in the same format the editor saves, so that the
-templates can be regenerated when a component's fields change."""
+    python3 Tools/make_templates.py              Showcase: a plaza of everything the engine does
+    python3 Tools/make_templates.py --driving    also Driving, which needs a car model of its own
+
+The scenes are written here as text, in the same format the editor saves, so that the templates
+can be regenerated when a component's fields change. The Showcase needs nothing but this
+repository: its car is the saloon Tools/make_models.py draws."""
 import math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 _arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
-ROOT = os.path.abspath(_arguments[0]) if _arguments else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "MoltenProjects")
+ROOT = os.path.abspath(_arguments[0]) if _arguments else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Templates")
 
 def q(text):
     return '"' + str(text).replace("\\", "\\\\").replace('"', '\\"') + '"'
@@ -689,20 +691,86 @@ def _bend(points, k):
 
 # ---------------------------------------------------------------- Flying
 # ---------------------------------------------------------------- Showcase
+def showcase_car(s, start, heading):
+    """The saloon Tools/make_models.py draws, put together from engine components: a body that
+    moves, four wheels each with its own spring, an engine, and a camera that follows. Nothing
+    here is a model somebody else made, and nothing is a component for cars only -- the same
+    parts make a truck, a trike or a hovercraft."""
+    s.entity("Car", (start[0], 0.36, start[1]), yaw(heading))
+    car = s.index()
+    s.component("VehicleBody", mass=1100, size=(1.8, 1.4, 4.3), dragArea=0.72, stability=0.8, driftAngle=18, slideGrip=0.8)
+    s.component("Motor", engine="i4", tractionControl=True, soundFolder="Audio")
+    s.component("DriveControls")
+    s.component("Stations")                 # which station it is at, for the panel
+    paint = s.material("Car Paint", (0.62, 0.1, 0.09, 1), 0.1, 0.35)
+    glass = s.material("Car Glass", (0.1, 0.12, 0.14, 1), 0.2, 0.08)
+    trim = s.material("Car Trim", (0.08, 0.08, 0.09, 1), 0.6, 0.35)
+    lamp = s.material("Car Headlights", (0.9, 0.9, 0.85, 1), 0.1, 0.1, (2.4, 2.3, 2.0))
+    tail = s.material("Car Taillights", (0.6, 0.05, 0.04, 1), 0.1, 0.2, (2.2, 0.15, 0.1))
+    rubber = s.material("Tire", (0.055, 0.055, 0.06, 1), 0, 0.85)
+    rim = s.material("Rim", (0.82, 0.83, 0.85, 1), 0.9, 0.18)
+    # Its own box is what it hits walls with, so the body needs no collider of its own.
+    s.entity("Body").mesh("Models/car_body.obj", paint).under(car)
+    s.entity("Glass").mesh("Models/car_glass.obj", glass, False).under(car)
+    s.entity("Trim").mesh("Models/car_trim.obj", trim).under(car)
+    s.entity("Headlights").mesh("Models/car_headlights.obj", lamp, False).under(car)
+    s.entity("Taillights").mesh("Models/car_taillights.obj", tail, False).under(car)
+    # The wheels, where make_models.car puts the arches: 0.33 m across, 0.8 m to each side,
+    # 1.3 m fore and aft. Each is a whole leg -- spring, damper and anti-roll bar in one, as
+    # Unity's WheelCollider is one component (it was three until 1.3).
+    for name, x, z, front in (("Wheel FL", -0.8, -1.3, True), ("Wheel FR", 0.8, -1.3, True),
+                              ("Wheel RL", -0.8, 1.3, False), ("Wheel RR", 0.8, 1.3, False)):
+        s.entity(name, (x, 0.33, z)).under(car)
+        wheel = s.index()
+        s.component("Wheel", radius=0.33, grip=1.2 if front else 1.35, steerAngle=32 if front else 0, steersWith="steer",
+                    isDriven=not front, brakeTorque=2400 if front else 1000, handbrakeTorque=0 if front else 4200, antiLock=True,
+                    travel=0.18, springRate=34000, damping=3400, antiRoll=8000)
+        s.component("DeformableTire", pressure=2.2, stiffness=250000)
+        s.entity("Spin").under(wheel)
+        spin = s.index()
+        s.entity("Tire").mesh("Models/wheel_tire.obj", rubber).under(spin)
+        s.entity("Rim").mesh("Models/wheel_rim.obj", rim).under(spin)
+    # The camera behind it, and the smoke and marks its tires leave.
+    s.entity("Camera", (0, 2.0, 6.5), pitch(-9)).camera(62, True, 2000, 0.1)
+    s.component("Follow", target="Car", offset=(0, 1.9, 6.2), smoothness=0.12, looksAtTarget=True, turnsWithTarget=True)
+    s.entity("Exhaust", (-0.42, 0.22, 2.12)).under(car)
+    s.component("Exhaust")
+    s.entity("Tyre Smoke").under(car)
+    s.component("TyreSmoke")
+    s.entity("Skid Marks").under(car)
+    s.component("SkidMarks")
+    s.entity("Car Lights").under(car)
+    s.component("CarLights")
+
 SHOWCASE_SKY = ["skyZenith 0.05 0.16 0.46", "skyHorizon 0.62 0.68 0.76", "skyGround 0.13 0.13 0.14", "skyIntensity 1", "environmentIntensity 1",
                 "shadows 1 130", "rayTracedShadows 1 4", "rayTracedLighting 1 4 1 1 1", "ambientOcclusion 1 0.7 1", "bloom 1 0.09 1",
                 "exposure 1", "toneMapper 0", "vignette 0.22", "clouds 0.42 1", "volumetrics 1 12", "fog 0.72 0.76 0.82 0.0011",
                 "fogShape 0.02 4", "wind 3 0 1.2 0.4"]
 
+def _ring(radius, count, first=0.0):
+    """`count` places evenly round a circle of that radius, the first at `first` degrees."""
+    return [(round(math.sin(math.radians(first + 360.0 * k / count)) * radius, 2),
+             round(-math.cos(math.radians(first + 360.0 * k / count)) * radius, 2)) for k in range(count)]
+
+_INNER, _OUTER = _ring(52, 8), _ring(96, 6, 30)
+
+# Fourteen stations: the eight the plaza started with on the near ring, and what the engine has
+# learned since on the far one. Driving between them is the tour.
 STATIONS = [  # name, what it shows, where (x, z)
-    ("Materials", "Metal and roughness, glass, glow, textures", (0, -48)),
-    ("Shaders", "Surface shaders written by hand", (36, -36)),
-    ("Lights", "Spot and point lights, flicker, bloom", (52, 0)),
-    ("Effects", "Nine particle presets in the wind", (36, 36)),
-    ("Physics", "Stacks, dominoes, joints, hinges, spawners", (0, 52)),
-    ("Jumps", "Mesh colliders, shaped as you like", (-36, 36)),
-    ("Water", "Waves from an FFT ocean, things that float", (-52, 0)),
-    ("Liquids", "Particle liquids, water and honey", (-36, -36)),
+    ("Materials", "Metal and roughness, glass, glow, textures", _INNER[0]),
+    ("Shaders", "Surface shaders written by hand", _INNER[1]),
+    ("Lights", "Spot and point lights, flicker, bloom", _INNER[2]),
+    ("Effects", "Nine particle presets in the wind", _INNER[3]),
+    ("Physics", "Stacks, dominoes, joints, hinges, spawners", _INNER[4]),
+    ("Jumps", "Mesh colliders, shaped as you like", _INNER[5]),
+    ("Water", "Waves from an FFT ocean, things that float", _INNER[6]),
+    ("Liquids", "Particle liquids, water and honey", _INNER[7]),
+    ("Many Lights", "A hundred lamps at once, each reaching only its own corner", _OUTER[0]),
+    ("Trails", "Particles on the GPU, with ribbons behind them", _OUTER[1]),
+    ("Springs", "Springs and dampers between bodies", _OUTER[2]),
+    ("Paths", "A spline, and a platform that runs along it", _OUTER[3]),
+    ("Guards", "Navigation: they walk a round, and see you", _OUTER[4]),
+    ("Marks", "Decals: skid marks, puddles, dirt", _OUTER[5]),
 ]
 
 LAVA_SHADER = """// Lava: a crust that cracks over something molten, moving slowly.
@@ -792,20 +860,15 @@ def profile_model(path, profile, width, step=0.5):
     mesh.write(path)
 
 def showcase():
-    import json, shutil, make_models
+    import make_models
     folder = "Showcase"
-    source = os.path.join(models("Driving"), "Fiat500")
-    if not os.path.exists(os.path.join(source, "layout.json")):
-        print("Showcase: it borrows the Driving project's car, which is not there yet")
-        return
-    fiat = os.path.join(models(folder), "Fiat500")
-    if os.path.exists(fiat): shutil.rmtree(fiat)
-    shutil.copytree(source, fiat)
-    layout = json.load(open(os.path.join(fiat, "layout.json")))
-    project(folder, "Showcase", "A plaza of everything Molten does, to drive around in a Fiat 500: materials, hand-written shaders, lights, "
-            "particle effects, physics and joints, mesh colliders, ocean waves, liquids, a visual script, an interface for touch screens.",
+    project(folder, "Showcase", "A plaza of everything Molten does, to drive round in: materials and hand-written shaders, lights by the "
+            "hundred, particles on the GPU with trails behind them, physics with joints and springs, mesh colliders, an ocean with things "
+            "afloat, liquids, a spline to ride, guards that walk a round and see you, decals, a visual script, and an interface for touch screens.",
             scripts=("DriveControls.cpp", "Motor.hpp", "Motor.cpp", "Follow.cpp", "CarLights.cpp", "Exhaust.cpp", "TyreSmoke.cpp", "SkidMarks.cpp", "Stations.cpp"))
-    write(folder + "/CREDITS.txt", "The car: " + layout["credit"] + "\nMade smaller and rearranged by Tools/import_fiat500.py.\n")
+    # The car is drawn here, from numbers, and belongs to nobody: the plaza needs no model of
+    # its own to be opened. (Driving has the Fiat, which is somebody else's to give away.)
+    make_models.car(models(folder))
     sounds(folder, ("i4",))
     write(folder + "/Assets/Shaders/Lava.shader", LAVA_SHADER)
     write(folder + "/Assets/Shaders/Hologram.shader", HOLOGRAM_SHADER)
@@ -824,9 +887,9 @@ def showcase():
         'link 7 "position" 5 "a"', 'link 6 "position" 5 "b"', 'link 5 "distance" 4 "a"', 'link 4 "result" 3 "condition"',
         'link 3 "true" 8 "in"', 'link 8 "then" 9 "in"', ""]))
     stations = {name: at for name, _, at in STATIONS}
-    def plaza_clear(x, z): return x * x + z * z < 82 ** 2
-    make_models.trees(models(folder) + "/trees.obj", 260, 0, 190, plaza_clear, seed=11)
-    make_models.hills(models(folder) + "/hills.obj", 1600, 260, seed=8)
+    def plaza_clear(x, z): return x * x + z * z < 118 ** 2      # the far ring of stations is at 96, its pads 15 wide
+    make_models.trees(models(folder) + "/trees.obj", 260, 0, 240, plaza_clear, seed=11)
+    make_models.hills(models(folder) + "/hills.obj", 1600, 300, seed=8)
 
     s = Scene(folder, SHOWCASE_SKY)
     grass = s.material("Grass", (0.13, 0.21, 0.08, 1), 0, 0.95)
@@ -848,7 +911,7 @@ def showcase():
     # (Surfaces that lie on one another flicker: the grass is drawn well below the plaza, the pads well above it.)
     s.entity("Ground", (0, -0.06, 0), scale=(1000, 1, 1000)).mesh("plane", grass).box((500, 0.5, 500), (0, -0.44, 0))
     s.entity("Hills", (0, -2, 0)).mesh("Models/hills.obj", hill, False)
-    s.entity("Plaza", (0, 0, 0), scale=(170, 1, 170)).mesh("plane", paving, False)
+    s.entity("Plaza", (0, 0, 0), scale=(250, 1, 250)).mesh("plane", paving, False)
     s.entity("Trees")
     trees = s.index()
     s.entity("Trunks").mesh("Models/trees_trunks.obj", bark).under(trees)
@@ -1131,11 +1194,138 @@ def showcase():
         s.component("Liquid", fill=(2.2, 0.6, 2.2), pourRate=25, pourSpeed=1.5, pourWidth=0.1, maxDrops=1700, dropRadius=0.07, viscosity=viscosity, stickiness=sticky)
         effect(s, rate=0, isEmitting=False, isAdditive=False, colorStart=color, colorEnd=color, sizeStart=0.17, sizeEnd=0.17, maxParticles=1700)
 
+    # ---------------- 9. Many Lights: a colonnade, each pillar with a lamp of its own
+    cx, cz = stations["Many Lights"]
+    s.entity("Many Lights")
+    group = s.index()
+    s.entity("Colonnade Floor", (cx, 0.03, cz), scale=(26, 0.06, 26)).mesh("cube", s.material("Colonnade Floor", (0.14, 0.14, 0.16, 1), 0, 0.3)).under(group)
+    # A hundred lamps at once, where sixty-four was the most a whole scene could hold until 1.3 --
+    # and every pixel added up every one of them. Clustered, a pixel adds up only those that
+    # reach it, and the engine takes a thousand of them.
+    lamp_glow = s.material("Lamp", (0.1, 0.1, 0.1, 1), 0, 0.3, (3.2, 2.0, 0.8))
+    k = 0
+    for row in range(10):
+        for column in range(10):
+            x, z = cx - 11.25 + column * 2.5, cz - 11.25 + row * 2.5
+            tall = 1.6 + 0.9 * ((row + column) % 3)
+            s.entity("Pillar %d" % (k + 1), (x, tall / 2, z), scale=(0.35, tall, 0.35)).mesh("cube", stone).box((0.175, tall / 2, 0.175)).under(group)
+            s.entity("Lamp %d" % (k + 1), (x, tall + 0.18, z), scale=(0.22, 0.22, 0.22)).mesh("sphere", lamp_glow, False).under(group)
+            colour = ((1.0, 0.72, 0.32), (0.35, 0.72, 1.0), (1.0, 0.4, 0.5))[(row * 3 + column) % 3]
+            s.entity("Lamp %d Light" % (k + 1), (x, tall + 0.18, z)).light("point", colour, 9, 4.2).under(group)
+            if (row + column) % 7 == 0: s.component("Flicker", amount=0.3, speed=7)
+            k += 1
+
+    # ---------------- 10. Trails: particles the GPU keeps, with a ribbon behind each
+    cx, cz = stations["Trails"]
+    s.entity("Trails")
+    group = s.index()
+    s.entity("Trails Floor", (cx, 0.03, cz), scale=(22, 0.06, 22)).mesh("cube", s.material("Trails Floor", (0.1, 0.11, 0.14, 1), 0.2, 0.35)).under(group)
+    trail_kinds = [
+        ("Sparks", dict(onGPU=True, maxParticles=60000, rate=4000, lifetimeMin=0.8, lifetimeMax=1.6, speedMin=5, speedMax=12,
+                        spread=math.radians(32), gravity=(0, -7, 0), drag=0.4, bounces=True, bounciness=0.4, floorHeight=0.1,
+                        colorStart=(6.0, 3.0, 0.8, 1), colorEnd=(2.0, 0.3, 0.05, 0), sizeStart=0.05, sizeEnd=0.015,
+                        trailPoints=10, trailSeconds=0.3, trailWidth=0.02, trailTaper=0.0, trailFade=0.0)),
+        ("Fireflies", dict(onGPU=True, maxParticles=30000, rate=900, lifetimeMin=3, lifetimeMax=5, speedMin=0.3, speedMax=1.1,
+                           spread=math.radians(180), shape=2, spawnRadius=4.5, gravity=(0, 0.1, 0), drag=0.5, turbulence=0.9,
+                           turbulenceSize=2.5, colorStart=(0.8, 3.0, 1.2, 0), colorMiddle=(2.6, 3.4, 0.9, 1), colorEnd=(0.6, 1.2, 0.3, 0),
+                           hasMiddle=True, middleAt=0.4, sizeStart=0.03, sizeMiddle=0.05, sizeEnd=0.0,
+                           trailPoints=6, trailSeconds=0.9, trailWidth=0.012, trailTaper=0.0, trailFade=0.0)),
+        ("Spray", dict(onGPU=True, maxParticles=120000, rate=9000, lifetimeMin=1.2, lifetimeMax=1.8, speedMin=7, speedMax=10,
+                       direction=(0, 1, 0), spread=math.radians(22), gravity=(0, -9.8, 0), drag=0.2, isAdditive=False,
+                       windInfluence=0.5, colorStart=(0.8, 0.9, 1.0, 0.8), colorEnd=(0.95, 0.98, 1.0, 0), sizeStart=0.05, sizeEnd=0.11,
+                       trailPoints=4, trailSeconds=0.12, trailWidth=0.0, trailTaper=0.3, trailFade=0.0)),
+    ]
+    for j, (name, settings) in enumerate(trail_kinds):
+        x = cx - 7 + j * 7
+        s.entity(name + " Plinth", (x, 0.5, cz), scale=(1.6, 1.0, 1.6)).mesh("cube", dark).box((0.8, 0.5, 0.8)).under(group)
+        s.entity(name, (x, 1.1, cz)).under(group)
+        effect(s, **settings)
+
+    # ---------------- 11. Springs: what a joint cannot do, a spring can
+    cx, cz = stations["Springs"]
+    s.entity("Springs")
+    group = s.index()
+    s.entity("Springs Floor", (cx, 0.03, cz), scale=(20, 0.06, 20)).mesh("cube", s.material("Springs Floor", (0.2, 0.19, 0.18, 1), 0, 0.8)).under(group)
+    # A weight hung on a spring from a beam: push it with the car and it bobs.
+    s.entity("Spring Beam", (cx - 5, 4.0, cz), scale=(0.3, 0.3, 7)).mesh("cube", dark).box((0.15, 0.15, 3.5)).under(group)
+    for j in range(3):
+        z = cz - 2.4 + j * 2.4
+        s.entity("Spring Anchor %d" % (j + 1), (cx - 5, 3.8, z), scale=(0.2, 0.2, 0.2)).mesh("sphere", chrome, False).under(group)
+        s.entity("Weight %d" % (j + 1), (cx - 5, 2.0, z), scale=(0.7, 0.7, 0.7)).mesh("sphere", (chrome, white, dark)[j]).sphere(0.35)
+        s.body("dynamic", 40 + j * 40, 0.2, 0.5, 0.02, 1, rotates=True).under(group)
+        s.component("Spring", connectedTo="Spring Anchor %d" % (j + 1), anchor=(0, 0.35, 0), length=1.8,
+                    rate=2200 + j * 1800, damping=40 + j * 40, maxForce=0, onlyPulls=False)
+    # A trailer on its hitch: a spring that only pulls, so it never pushes the car along.
+    s.entity("Hitch Post", (cx + 4, 0.9, cz - 3), scale=(0.4, 1.8, 0.4)).mesh("cube", dark).box((0.2, 0.9, 0.2)).under(group)
+    s.entity("Towed Crate", (cx + 4, 0.7, cz + 0.5), scale=(1.4, 1.2, 2.2)).mesh("cube", crate).box((0.7, 0.6, 1.1))
+    s.body("dynamic", 160, 0.1, 0.7, 0.05, 1, rotates=True, turning_damping=0.4).under(group)
+    s.component("Spring", connectedTo="Hitch Post", anchor=(0, 0.2, -1.1), length=2.6, rate=9000, damping=320, maxForce=0, onlyPulls=True)
+    # And a bungee: soft, and slow to stop.
+    s.entity("Bungee Post", (cx + 4, 2.6, cz + 5), scale=(0.3, 5.2, 0.3)).mesh("cube", dark).box((0.15, 2.6, 0.15)).under(group)
+    s.entity("Bungee Ball", (cx + 6.5, 3.2, cz + 5), scale=(0.9, 0.9, 0.9)).mesh("sphere", s.material("Bungee", (0.9, 0.2, 0.3, 1), 0, 0.5)).sphere(0.45)
+    s.body("dynamic", 25, 0.5, 0.4, 0.01, 1, rotates=True).under(group)
+    s.component("Spring", connectedTo="Bungee Post", anchor=(0, 0, 0), length=2.2, rate=320, damping=6, maxForce=0, onlyPulls=True)
+
+    # ---------------- 12. Paths: a spline, and a platform that runs along it
+    cx, cz = stations["Paths"]
+    s.entity("Paths")
+    group = s.index()
+    s.entity("Paths Floor", (cx, 0.03, cz), scale=(24, 0.06, 24)).mesh("cube", s.material("Paths Floor", (0.22, 0.21, 0.2, 1), 0, 0.85)).under(group)
+    s.entity("Loop", (cx, 0, cz)).under(group)
+    loop = s.index()
+    s.component("Spline", closed=True, smoothness=0.5)
+    # The road is made from the Spline on the same entity, so it goes on the Loop itself --
+    # and before the points below, because a component lands on the entity added last.
+    s.component("SplineRoad", width=1.2, uvLength=4, lift=0.06, hasCollider=False)
+    # Its points are its children: six of them, lifted into a dipper so the ride is not flat.
+    for j in range(6):
+        angle = math.radians(60 * j)
+        s.entity("Point %d" % (j + 1), (math.sin(angle) * 8.5, 1.2 + 1.6 * (j % 2), math.cos(angle) * 8.5)).under(loop)
+    s.entity("Platform", (cx + 8.5, 1.3, cz), scale=(2.2, 0.3, 2.2)).mesh("cube", chrome).box((1.1, 0.15, 1.1)).under(group)
+    s.component("SplineFollower", spline="Loop", speed=5, distance=0, ending=0, facesForward=True, offset=(0, 0.3, 0))
+    s.entity("Crate on the Platform", (cx + 8.5, 2.1, cz), scale=(0.9, 0.9, 0.9)).mesh("cube", crate).box((0.45, 0.45, 0.45))
+    s.body("dynamic", 20, 0.1, 0.8, 0.05, 1, rotates=True).under(group)
+
+    # ---------------- 13. Guards: they walk a round, and come for you when they see you
+    cx, cz = stations["Guards"]
+    s.entity("Guards")
+    group = s.index()
+    s.entity("Yard", (cx, 0.03, cz), scale=(26, 0.06, 26)).mesh("cube", s.material("Yard", (0.26, 0.25, 0.23, 1), 0, 0.9)).under(group)
+    s.entity("Navigation", (cx, 0, cz)).under(group)
+    s.component("NavigationArea", size=(26, 6, 26), cellSize=0.4, agentRadius=0.45, agentHeight=1.8, stepHeight=0.35, maxSlope=45, above=3, below=1)
+    # Crates to walk round: the paths bend about them by themselves.
+    for j, (dx, dz, w) in enumerate(((-5, -4, 2.4), (4, -5, 3.2), (6, 4, 2.0), (-4, 5, 2.8), (0, 0, 3.6))):
+        s.entity("Block %d" % (j + 1), (cx + dx, 0.9, cz + dz), scale=(w, 1.8, w)).mesh("cube", crate).box((w / 2, 0.9, w / 2)).under(group)
+    for j in range(2):
+        s.entity("Round %d" % (j + 1), (cx, 0, cz)).under(group)
+        round_ = s.index()
+        for k in range(4):
+            angle = math.radians(90 * k + 45 * j)
+            s.entity("Stop %d" % (k + 1), (math.sin(angle) * 9.5, 0, math.cos(angle) * 9.5)).under(round_)
+        s.entity("Guard %d" % (j + 1), (cx + (j * 2 - 1) * 9.5, 0.9, cz), scale=(0.8, 1.8, 0.8))
+        s.mesh("cube", (s.material("Guard Red", (0.7, 0.15, 0.12, 1), 0, 0.6), s.material("Guard Blue", (0.12, 0.3, 0.7, 1), 0, 0.6))[j]).under(group)
+        s.component("NavAgent", target="", speed=2.4, turnSpeed=240, stoppingDistance=0.4, repathEvery=0.5)
+        s.component("Guard", round="Round %d" % (j + 1), player="Car", sightDistance=16, sightAngle=60, hearingDistance=9,
+                    walkSpeed=2.0, chaseSpeed=4.2, giveUpAfter=6, waitAtPoints=1.5)
+
+    # ---------------- 14. Marks: decals, which need no mesh of their own
+    cx, cz = stations["Marks"]
+    s.entity("Marks")
+    group = s.index()
+    s.entity("Marks Floor", (cx, 0.03, cz), scale=(20, 0.06, 20)).mesh("cube", s.material("Marks Floor", (0.3, 0.29, 0.28, 1), 0, 0.9)).under(group)
+    # A decal lies on whatever is under it, however it is shaped: no mesh, no seam.
+    for j in range(7):
+        angle = math.radians(51 * j)
+        size = 2.0 + (j % 3)
+        s.entity("Puddle %d" % (j + 1), (cx + math.sin(angle) * 6, 0.3, cz + math.cos(angle) * 6), yaw(37 * j), (size, 1.2, size)).under(group)
+        s.component("Decal", picture="Particles/Smoke.png", color=(0.1, 0.12, 0.16, 1), opacity=0.55 + 0.05 * j, darkens=True)
+    s.entity("Ramp", (cx, 0.5, cz), yaw(0), (7, 1.0, 3)).mesh("cube", stone).box((3.5, 0.5, 1.5)).under(group)
+    s.entity("Mark on the Ramp", (cx, 1.3, cz), scale=(5, 1.2, 2)).under(group)
+    s.component("Decal", picture="Particles/Debris.png", color=(0.08, 0.08, 0.09, 1), opacity=0.8, darkens=True)
+
     # ---------------- the car, and the interface around it
     s.entity("Start", (0, 0, 24))
-    add_car(s, folder, layout, (0, 24), 0)
-    # Which station the car is at, for the panel below.
-    s.lines.insert(next(i for i, line in enumerate(s.lines) if line == '  component "DriveControls"') + 1, '  component "Stations"')
+    showcase_car(s, (0, 24), 0)
     s.entity("Showcase Interface")
     ui = s.index()
     def piece(name, component, **fields):
@@ -1154,9 +1344,9 @@ def showcase():
 
 
 if __name__ == "__main__":
-    driving()
-    # The showcase of everything is made only on asking: the project worked on is Driving.
-    if "--showcase" in sys.argv: showcase()
+    showcase()
+    # Driving needs a car model that is nobody's to give away: only on asking, and it says so itself.
+    if "--driving" in sys.argv: driving()
     print("wrote the example projects to", os.path.normpath(ROOT))
     if "--zip" in sys.argv:
         import zipfile

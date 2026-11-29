@@ -171,7 +171,7 @@ A complete visual editor that makes game development approachable without taking
 
 - For iOS it generates the Xcode project, builds the app and installs it on a connected device
 
-**Workflow:** undo for editor operations, one log for engine and game, persistent layouts, built-in project management, and six templates to start from (car, plane, boat, third person, first-person shooter, online).
+**Workflow:** undo for editor operations, one log for engine and game, persistent layouts, built-in project management, and seven projects to open from the launcher: six templates to start from (car, plane, boat, third person, first-person shooter, online) and the **Showcase**, a plaza of fourteen stations to drive round -- materials and hand-written shaders, a hundred lamps at once, particles on the GPU with ribbons behind them, joints and springs, an ocean with things afloat, liquids, a spline to ride, guards that walk a round, decals. `python3 Tools/make_templates.py` writes it, and it needs nothing but this repository: even its car is drawn from numbers.
 
 </td>
 

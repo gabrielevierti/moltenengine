@@ -59,7 +59,11 @@ when a game needs it.
       island, not behind the home bar (1.3) — [ ] haptics
 
 **Examples**
-- [x] Driving: a circuit, a Fiat 500 from its parts, four rivals, start lights, pit stops, weather, menus, touch controls
+- [x] Showcase: a plaza of fourteen stations to drive round, made only of engine components and project scripts, with
+      a car drawn from numbers -- it needs nothing but this repository (`python3 Tools/make_templates.py`)
+- [~] Driving: a circuit, a Fiat 500 from its parts, four rivals, start lights, pit stops, weather, menus, touch controls
+      — [ ] its car is somebody else's to give away, so the repository cannot hold it: `--driving` writes the project
+      once the model has been imported (Tools/import_fiat500.py)
 
 ---
 

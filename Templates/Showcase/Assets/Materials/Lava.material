@@ -1,0 +1,9 @@
+molten-material 1
+shader lit
+baseColor 1 1 1 1
+metallic 0
+roughness 0.5
+emissive 0 0 0
+surfaceShader "Shaders/Lava.shader"
+shaderValue speed 0.35 0 0 0
+shaderValue scale 3 0 0 0
