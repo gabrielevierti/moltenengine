@@ -2,7 +2,7 @@
 // An engine behind an automatic gearbox. Every fixed step it works out how fast the driven
 // wheels are turning it, how much torque it gives at that speed with the pedal where it
 // is, and passes that torque through the gear to the wheels. The wheels themselves, their
-// grip and the car's body are the engine's parts (Wheel, Suspension, VehicleBody).
+// grip and the car's body are the engine's parts (Wheel, VehicleBody).
 #include "Motor.hpp"
 
 #include <algorithm>

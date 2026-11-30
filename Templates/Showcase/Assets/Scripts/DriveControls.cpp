@@ -1,6 +1,6 @@
 // DriveControls.cpp
 // The driver: reads the keys and tells the car what is wanted. This is the game's own
-// script; the car itself is made of the engine's parts (VehicleBody, Wheel, Suspension,
+// script; the car itself is made of the engine's parts (VehicleBody, Wheel,
 // DeformableTire, Motor), which read `VehicleBody::controls`.
 //
 //   W S       accelerate and brake; S at a standstill is reverse

@@ -18,6 +18,11 @@
 #include <cstdlib>
 #include <cstring>
 
+// The ready-made gameplay components are registered below. Only this one call reaches into Kit,
+// so it is declared here rather than by including Kit/Kit.hpp: Kit is built on Core, and Core must
+// not read Kit's headers (see ARCHITECTURE.md).
+namespace molten::kit { void registerKit(); }
+
 namespace molten {
 
 namespace {

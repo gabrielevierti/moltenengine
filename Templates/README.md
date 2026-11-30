@@ -11,7 +11,7 @@ targets), which a project made from them can change.
 
 | Template | What it is | Made of |
 |---|---|---|
-| **Car Game** | A car, a circuit through a park, eight stars to collect, a yard with a ramp and crates to knock about | Vehicle Body, Wheel, Suspension, Motor; the scripts DriveControls and Follow; Collectible, Goal; a dial of Arcs and Texts |
+| **Car Game** | A car, a circuit through a park, eight stars to collect, a yard with a ramp and crates to knock about | Vehicle Body, Wheel, Motor; the scripts DriveControls and Follow; Collectible, Goal; a dial of Arcs and Texts |
 | **Plane Game** | A light aeroplane, a runway, eight rings in the sky | Vehicle Body, Wing, Hinge, Propeller; the scripts FlightControls and Follow (with the flying actions in Assets/Input.actions) |
 | **Boat Game** | A speedboat on a sea with waves, islands, ten buoys that float | the scene's sea, Rigidbody, Buoyancy; the scripts Boat and Follow |
 | **Third Person Game** | A figure that walks, runs and jumps, with its animations, a camera the mouse turns, ten gems about a garden of stone | Character Controller, Character Mover, Orbit Camera; Animator with a controller (Animations/Player.animator) on a model with bones (Models/Figure.glb) |

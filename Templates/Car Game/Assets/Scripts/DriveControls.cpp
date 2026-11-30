@@ -1,7 +1,8 @@
 // DriveControls.cpp
 // The driver: reads the keys and tells the car what is wanted. This game's own script: change
 // it as the game needs. The car itself is made of the engine's parts (a Vehicle Body, its
-// Wheels with Suspension and Deformable Tires, a Motor), which do what `controls` say.
+// Wheels -- the spring is part of each one -- their Deformable Tires and a Motor), which do
+// what `controls` say.
 //
 //   W S       accelerate and brake (the action moveZ); S at a standstill is reverse
 //   A D       steer (moveX)

@@ -767,7 +767,11 @@ bool readSceneAsWritten(const std::string& text, Scene& scene, std::vector<Named
                     continue;
                 }
                 componentType = ComponentRegistry::instance().find(typeName);
-                if (componentType) componentType->add(scene, entity);
+                // Adding one replaces the one that is there, so a second line for a component the
+                // entity already has must not start it over: a Suspension read onto the Wheel above
+                // it would put every number of that Wheel back to its default.
+                if (componentType && !(componentType->has && componentType->has(scene, entity)))
+                    componentType->add(scene, entity);
                 keepsComponentLines = componentType == nullptr;
                 if (keepsComponentLines) {
                     if (!scene.has<UnknownComponents>(entity)) scene.add(entity, UnknownComponents{});

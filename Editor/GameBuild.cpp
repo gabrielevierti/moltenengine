@@ -2,6 +2,7 @@
 #include "GameBuild.hpp"
 
 #include "Core/TextFile.hpp"
+#include "MoltenMetal.hpp"       // headerStamp(): what this editor says the engine's parts are the size of
 
 #include <mach-o/dyld.h>
 
@@ -214,6 +215,12 @@ BuildResult buildGameCode(const Project& project, const std::string& hostExecuta
     // A "bundle" is a library made to be loaded into one particular program: what the code
     // uses of the engine is looked up in that program when it is loaded, not copied in.
     std::string command = "xcrun clang++ -std=c++20 -g -O1 -mmacosx-version-min=13.0 -bundle -bundle_loader " + quoted(hostExecutable);
+    // How big this editor believes the engine's parts are. The scripts check it against the headers
+    // they are built with (MoltenMetal.hpp, headerStamp) and refuse to build when the two have
+    // drifted apart -- which happens whenever the engine does not build and the editor that is
+    // running is the one from before. Without the check the scripts build happily and then write
+    // to the wrong offsets, and the editor falls over somewhere else entirely.
+    command += " -DMOLTEN_HOST_STAMP=" + std::to_string(headerStamp()) + "ull";
     command += " -I " + quoted(project.sourceDirectory()) + " -I " + quoted(project.legacySourceDirectory());
     std::string includes = MOLTEN_GAME_INCLUDE_DIRS;
     size_t start = 0;

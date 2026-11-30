@@ -1386,7 +1386,7 @@ entity "Plane"
     field size "10.9 2.4 7.4"
     field inertia "1.75 2.7 1.3"
     field dragArea "0.42"
-    field hitsWithItsBox "0"
+    field hitsWithItsBox "1"
     field stability "0"
     field driftAngle "15"
     field slideGrip "0"
@@ -1500,7 +1500,6 @@ entity "Wheel L"
     field brakeTorque "420"
     field handbrakeTorque "0"
     field antiLock "1"
-  component "Suspension"
     field travel "0.3"
     field springRate "57750"
     field damping "5775"
@@ -1520,7 +1519,6 @@ entity "Wheel R"
     field brakeTorque "420"
     field handbrakeTorque "0"
     field antiLock "1"
-  component "Suspension"
     field travel "0.3"
     field springRate "57750"
     field damping "5775"
@@ -1540,7 +1538,6 @@ entity "Wheel Nose"
     field brakeTorque "0"
     field handbrakeTorque "0"
     field antiLock "1"
-  component "Suspension"
     field travel "0.3"
     field springRate "57750"
     field damping "5775"
@@ -1558,57 +1555,22 @@ entity "Propeller"
 entity "Blades"
   transform 0 0 0 0 0 0 1 1 1 1
   parent 312
-entity "Bumper Nose"
-  transform 0 0 -2.4 0 0 0 1 1 1 1
-  parent 295
-  component "Bumper"
-    field friction "0.6"
-entity "Bumper Tail"
-  transform 0 0.3 5 0 0 0 1 1 1 1
-  parent 295
-  component "Bumper"
-    field friction "0.6"
-entity "Bumper Tip L"
-  transform -5.45 0.3 0.3 0 0 0 1 1 1 1
-  parent 295
-  component "Bumper"
-    field friction "0.6"
-entity "Bumper Tip R"
-  transform 5.45 0.3 0.3 0 0 0 1 1 1 1
-  parent 295
-  component "Bumper"
-    field friction "0.6"
-entity "Bumper Belly"
-  transform 0 -0.75 0.5 0 0 0 1 1 1 1
-  parent 295
-  component "Bumper"
-    field friction "0.6"
-entity "Bumper Roof"
-  transform 0 1.2 0.4 0 0 0 1 1 1 1
-  parent 295
-  component "Bumper"
-    field friction "0.6"
-entity "Bumper Fin"
-  transform 0 1.7 4.7 0 0 0 1 1 1 1
-  parent 295
-  component "Bumper"
-    field friction "0.6"
 entity "Body"
   transform 0 0 0 0 0 0 1 1 1 1
   parent 295
 entity "Fuselage"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 321
+  parent 314
   mesh "Models/Fuselage.obj" -1 1 1 1 1 1 1
   materialAsset "Materials/Aeroplane.material"
 entity "Canopy"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 321
+  parent 314
   mesh "Models/Canopy.obj" -1 1 1 1 1 1 1
   materialAsset "Materials/Glass.material"
 entity "Stripe"
   transform 0 0.02 0.2 0 0 0 1 1.23 0.12 4.6
-  parent 321
+  parent 314
   mesh "cube" -1 1 1 1 1 0 1
   materialAsset "Materials/Aeroplane Trim.material"
 entity "Skin"
@@ -1684,7 +1646,7 @@ entity "Interface"
   transform 0 0 0 0 0 0 1 1 1 1
 entity "Count Panel"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "UIPanel"
     field anchor "0.5 0"
     field offset "0 40"
@@ -1694,7 +1656,7 @@ entity "Count Panel"
     field borderColor "1 1 1 0.16"
 entity "Count Label"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "RINGS"
     field anchor "0.5 0"
@@ -1704,7 +1666,7 @@ entity "Count Label"
     field color "1 1 1 0.6"
 entity "Count"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "{rings} / 8"
     field anchor "0.5 0"
@@ -1714,7 +1676,7 @@ entity "Count"
     field color "1 0.62 0.28 1"
 entity "Dial"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "UIArc"
     field value ""
     field most "100"
@@ -1727,7 +1689,7 @@ entity "Dial"
     field color "0.04 0.045 0.055 0.7"
 entity "Help Pane"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "UIPanel"
     field anchor "0 1"
     field offset "142 -84.5"
@@ -1737,7 +1699,7 @@ entity "Help Pane"
     field borderColor "1 1 1 0.1"
 entity "Help 1 Keys"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "Shift Ctrl"
     field anchor "0 1"
@@ -1747,7 +1709,7 @@ entity "Help 1 Keys"
     field color "1 0.72 0.45 0.95"
 entity "Help 1"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "throttle up and down"
     field anchor "0 1"
@@ -1757,7 +1719,7 @@ entity "Help 1"
     field color "1 1 1 0.78"
 entity "Help 2 Keys"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "S W"
     field anchor "0 1"
@@ -1767,7 +1729,7 @@ entity "Help 2 Keys"
     field color "1 0.72 0.45 0.95"
 entity "Help 2"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "pull up, push down"
     field anchor "0 1"
@@ -1777,7 +1739,7 @@ entity "Help 2"
     field color "1 1 1 0.78"
 entity "Help 3 Keys"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "A D"
     field anchor "0 1"
@@ -1787,7 +1749,7 @@ entity "Help 3 Keys"
     field color "1 0.72 0.45 0.95"
 entity "Help 3"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "roll"
     field anchor "0 1"
@@ -1797,7 +1759,7 @@ entity "Help 3"
     field color "1 1 1 0.78"
 entity "Help 4 Keys"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "Q E"
     field anchor "0 1"
@@ -1807,7 +1769,7 @@ entity "Help 4 Keys"
     field color "1 0.72 0.45 0.95"
 entity "Help 4"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "rudder"
     field anchor "0 1"
@@ -1817,7 +1779,7 @@ entity "Help 4"
     field color "1 1 1 0.78"
 entity "Help 5 Keys"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "F"
     field anchor "0 1"
@@ -1827,7 +1789,7 @@ entity "Help 5 Keys"
     field color "1 0.72 0.45 0.95"
 entity "Help 5"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "flaps"
     field anchor "0 1"
@@ -1837,7 +1799,7 @@ entity "Help 5"
     field color "1 1 1 0.78"
 entity "Help 6 Keys"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "B"
     field anchor "0 1"
@@ -1847,7 +1809,7 @@ entity "Help 6 Keys"
     field color "1 0.72 0.45 0.95"
 entity "Help 6"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "brakes"
     field anchor "0 1"
@@ -1857,7 +1819,7 @@ entity "Help 6"
     field color "1 1 1 0.78"
 entity "Restart"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "UIButton"
     field label "Restart"
     field anchor "1 0"
@@ -1895,7 +1857,7 @@ entity "Restart"
     field amount4 "1"
 entity "Goal"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "Goal"
     field counter "rings"
     field target "8"
@@ -1904,7 +1866,7 @@ entity "Goal"
     field delay "4"
 entity "Altitude"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "{altitude} m"
     field anchor "1 1"
@@ -1914,7 +1876,7 @@ entity "Altitude"
     field color "1 1 1 1"
 entity "Power"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 338
+  parent 331
   component "HudText"
     field text "POWER {throttle:percent}"
     field anchor "1 1"
@@ -1924,7 +1886,7 @@ entity "Power"
     field color "1 1 1 0.75"
 entity "Track"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 342
+  parent 335
   component "UIArc"
     field value ""
     field most "100"
@@ -1937,7 +1899,7 @@ entity "Track"
     field color "1 1 1 0.1"
 entity "Fill"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 342
+  parent 335
   component "UIArc"
     field value "airspeed"
     field most "300"
@@ -1950,7 +1912,7 @@ entity "Fill"
     field color "1 0.5 0.18 1"
 entity "Reading"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 342
+  parent 335
   component "HudText"
     field text "{airspeed:0}"
     field anchor "1 1"
@@ -1961,7 +1923,7 @@ entity "Reading"
     field align "Center"
 entity "Unit"
   transform 0 0 0 0 0 0 1 1 1 1
-  parent 342
+  parent 335
   component "HudText"
     field text "km/h"
     field anchor "1 1"

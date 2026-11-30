@@ -249,7 +249,9 @@ What the reading of the whole engine in November 2026 found, and was written now
 - [x] **What was decided and done** (1.3): Bumper taken out; the Wheel is the whole leg, its spring, damper
       and anti-roll bar its own fields, as Unity's WheelCollider is one component; `Physics > Spring` added,
       the soft counterpart of a Joint. Scenes written before are read with their Suspension brought onto the
-      wheel and their Bumpers let go (Scene/SceneFile)
+      wheel and their Bumpers let go (Scene/SceneFile). The Car Game and Plane Game templates are
+      written in the new form, and the reader no longer starts a component the entity already has over
+      again -- which is what made a migrated car stand still, every number of its wheels back to default
 - [ ] **Video**: nothing reads a video file, so there are no cutscenes and no attract screen
 - [ ] **Crash reports** from a played game: there is a profiler for a frame that is slow and nothing for
       a frame that is the last one
